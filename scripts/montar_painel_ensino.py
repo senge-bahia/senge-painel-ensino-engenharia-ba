@@ -253,12 +253,57 @@ def main():
     gravar("ensino_municipios.csv", ["ano", "cod_ibge", "municipio", "territorio", "modalidade", "formacao", "vagas", "ingressantes", "matriculas", "concluintes", "linhas_curso_polo"],
            [list(k) + v for k, v in sorted(agg.items())])
 
+    # perfil dos alunos (sexo, idade, raça/cor, cotas, financiamento), mesmo critério de classificação da base
+    perfil = defaultdict(lambda: None)
+    colunas_perfil = None
+    for r in ler(BRUTOS / "censo_perfil_alunos_recorte_ba_2015_2024.csv"):
+        if colunas_perfil is None:
+            colunas_perfil = ["cursos"] + [k for k in r if k not in ("ano", "nome_curso", "rede", "modalidade", "grau", "cursos")]
+        n = tira_prefixo(norm(r["nome_curso"]))
+        tipo = "tec" if r["grau"] == "3" else "bach"
+        if tipo == "bach" and r["grau"] == "4" and n == "geografia":
+            continue
+        c = corr.get((tipo, n))
+        if c is None:
+            continue
+        cod = c["codigo_titulo"]
+        modsis = MOD_SISTEMA.get(cod[:2]) if cod else MOD_POR_GRUPO.get(c["grupo"], "Não classificada")
+        if tipo == "tec":
+            modsis = MOD_SISTEMA.get(cod[:2], "Não classificada")
+        chave = (r["ano"], c["formacao"], modsis, "Pública" if r["rede"] == "1" else "Privada", "Presencial" if r["modalidade"] == "1" else "EaD")
+        if perfil[chave] is None:
+            perfil[chave] = [0] * len(colunas_perfil)
+        for i, k in enumerate(colunas_perfil):
+            perfil[chave][i] += inteiro(r[k]) or 0
+    gravar("ensino_perfil.csv", ["ano", "formacao", "modalidade_sistema", "rede", "modalidade"] + colunas_perfil, [list(k) + v for k, v in sorted(perfil.items())])
+
+    # mercado: vínculos formais em ocupações de engenharia, agronomia e geologia (RAIS) e movimentações (Caged)
+    SEXO = {"1": "Masculino", "2": "Feminino"}
+    SEXO_CAGED = {"1": "Masculino", "3": "Feminino"}  # no Caged o código do sexo feminino é 3 (na RAIS é 2)
+    RACA = {"1": "Indígena", "2": "Branca", "4": "Preta", "6": "Amarela", "8": "Parda", "9": "Não identificada"}
+    rais = defaultdict(lambda: [0, 0.0, 0.0])
+    for r in ler(BRUTOS / "rais_ocupacoes_engenharia_ba_2015_2025.csv"):
+        k = (r["ano"], r["grupo"], SEXO.get(r["sexo"], "Não informado"), r["faixa_idade"], RACA.get(r["raca_cor"], "Não identificada"), r["setor"])
+        a = rais[k]
+        a[0] += int(r["vinculos"]); a[1] += float(r["soma_remuneracao_media"]); a[2] += float(r["soma_remuneracao_sm"])
+    gravar("ensino_mercado_rais.csv", ["ano", "grupo", "sexo", "faixa_idade", "raca_cor", "setor", "vinculos", "soma_remuneracao_media_reais", "soma_remuneracao_salarios_minimos"],
+           [list(k) + [v[0], round(v[1], 2), round(v[2], 2)] for k, v in sorted(rais.items())])
+    caged = []
+    for r in ler(BRUTOS / "caged_ocupacoes_engenharia_ba_2020_2026.csv"):
+        caged.append([r["ano"], r["grupo"], SEXO_CAGED.get(r["sexo"], "Não informado"), r["admissoes"], r["desligamentos"], r["saldo"], r["mediana_salario_admissao"], r["ultimo_mes"]])
+    gravar("ensino_mercado_caged.csv", ["ano", "grupo", "sexo", "admissoes", "desligamentos", "saldo", "mediana_salario_admissao", "ultimo_mes_com_dados"], caged)
+    print(f"  perfil: {len(perfil)} linhas; RAIS: {len(rais)} linhas; Caged: {len(caged)} linhas")
+
     refs = [
         ["Censo da Educação Superior, cursos de graduação, Bahia, 2015 a 2024", "INEP, via Base dos Dados (basedosdados.br_inep_censo_educacao_superior.curso)", "https://basedosdados.org/dataset/br-inep-censo-educacao-superior", date.today().isoformat(), "Censo 2024 (o de 2025 ainda não saiu)"],
         ["Censo da Educação Superior, instituições", "INEP, via Base dos Dados (tabela ies)", "https://basedosdados.org/dataset/br-inep-censo-educacao-superior", date.today().isoformat(), "Censo 2024"],
         ["CPC 2023", "INEP", "https://download.inep.gov.br/educacao_superior/indicadores/resultados/2023/CPC_2023.xlsx", date.today().isoformat(), "versão original de 11/04/2025"],
         ["IGC 2023", "INEP", "https://download.inep.gov.br/educacao_superior/indicadores/resultados/2023/IGC_2023.xlsx", date.today().isoformat(), "versão original de 11/04/2025"],
         ["Catálogo de Títulos Profissionais do Sistema Confea/Crea", "Confea (Resolução 1.162/2025)", "https://www.confea.org.br/catalogo-de-titulos-profissionais-2025", date.today().isoformat(), "versão de junho de 2026; títulos conferidos à mão contra o PDF"],
+        ["Perfil dos concluintes e ingressantes (sexo, idade, cor ou raça, reserva de vaga, financiamento)", "INEP, via Base dos Dados (basedosdados.br_inep_censo_educacao_superior.curso)", "https://basedosdados.org/dataset/br-inep-censo-educacao-superior", date.today().isoformat(), "mesmo Censo, campos de perfil do aluno"],
+        ["RAIS, vínculos ativos em 31/12, Bahia, 2015 a 2025", "Ministério do Trabalho e Emprego, via Base dos Dados (basedosdados.br_me_rais.microdados_vinculos)", "https://basedosdados.org/dataset/br-me-rais", date.today().isoformat(), "ocupações CBO 2002 2140, 2142 a 2149 (engenharia), 2134 (geologia e geofísica) e 2221 (agronomia); arquitetos (2141) fora; só emprego formal"],
+        ["Novo Caged, admissões e desligamentos, Bahia, 2020 a abril de 2026", "Ministério do Trabalho e Emprego, via Base dos Dados (basedosdados.br_me_caged.microdados_movimentacao)", "https://basedosdados.org/dataset/br-me-caged", date.today().isoformat(), "mesmas ocupações; só CLT; 2026 parcial"],
+        ["Classificação Brasileira de Ocupações (CBO 2002)", "Ministério do Trabalho e Emprego", "https://cbo.mte.gov.br", date.today().isoformat(), "define as ocupações usadas na RAIS e no Caged"],
         ["Territórios de identidade", "Governo da Bahia, conforme divulgado pelo DIEESE", "", date.today().isoformat(), "mesma tabela do painel de prefeituras"],
     ]
     gravar("ensino_referencias.csv", ["fonte", "origem", "endereço", "consultado em", "versão"], refs)
@@ -284,7 +329,8 @@ def exportar_planilha():
     fontes = {"cursos": SAIDA / "ensino_base.csv", "instituicoes": SAIDA / "ensino_instituicoes.csv", "municipios": SAIDA / "ensino_municipios.csv",
               "qualidade_cpc_2023": SAIDA / "ensino_qualidade.csv", "igc_2023": SAIDA / "ensino_igc.csv", "a_confirmar": SAIDA / "ensino_a_confirmar.csv",
               "conferir": SAIDA / "ensino_conferir.csv", "referencias": SAIDA / "ensino_referencias.csv",
-              "correspondencia_cursos_titulos": TABELAS / "correspondencia_cursos_titulos.csv"}
+              "correspondencia_cursos_titulos": TABELAS / "correspondencia_cursos_titulos.csv",
+              "perfil_alunos": SAIDA / "ensino_perfil.csv", "mercado_rais": SAIDA / "ensino_mercado_rais.csv", "mercado_caged": SAIDA / "ensino_mercado_caged.csv"}
     for nome, f in fontes.items():
         linhas = list(csv.reader(open(f, encoding="utf-8-sig", newline=""), delimiter=";"))
         def virgula(v):

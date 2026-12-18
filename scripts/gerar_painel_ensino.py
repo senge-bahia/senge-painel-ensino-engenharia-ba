@@ -101,8 +101,13 @@ def main():
     igc = [[r["id_ies"], num(r["ano_avaliacao"]), num(r["cursos_com_cpc_no_trienio"]), num(r["igc_continuo"]), faixa(r["igc_faixa"])] for r in ler("ensino_igc.csv")]
     aconf = [r["curso no Censo"].title().replace(" De ", " de ").replace(" E ", " e ").replace(" Em ", " em ") for r in ler("ensino_a_confirmar.csv")]
     anos = sorted({int(b["ano"]) for b in base})
+    pf = ler("ensino_perfil.csv")
+    pf_cols = [k for k in pf[0] if k not in ("ano", "formacao", "modalidade_sistema", "rede", "modalidade")]
+    perfil = {"cols": pf_cols, "rows": [[int(r["ano"]), r["formacao"], r["modalidade_sistema"], r["rede"], r["modalidade"]] + [num(r[k]) or 0 for k in pf_cols] for r in pf]}
+    rais = [[int(r["ano"]), r["grupo"], r["sexo"], r["faixa_idade"], r["raca_cor"], r["setor"], num(r["vinculos"]), num(r["soma_remuneracao_media_reais"]), num(r["soma_remuneracao_salarios_minimos"])] for r in ler("ensino_mercado_rais.csv")]
+    caged = [[int(r["ano"]), r["grupo"], r["sexo"], num(r["admissoes"]), num(r["desligamentos"]), num(r["saldo"]), num(r["mediana_salario_admissao"]), num(r["ultimo_mes_com_dados"])] for r in ler("ensino_mercado_caged.csv")]
 
-    dados = {"mun": mun, "ies": ies, "cur": cur, "rows": rows, "doc": doc, "qual": qual, "igc": igc, "aconf": aconf, "mapa": mapa(),
+    dados = {"mun": mun, "ies": ies, "cur": cur, "rows": rows, "doc": doc, "qual": qual, "igc": igc, "aconf": aconf, "perfil": perfil, "rais": rais, "caged": caged, "mapa": mapa(),
              "meta": {"gerado_em": date.today().isoformat(), "anos": anos}}
     texto = json.dumps(dados, ensure_ascii=False, separators=(",", ":"))
     modelo = (RAIZ / "scripts" / "dashboard_template_ensino.html").read_text(encoding="utf-8")

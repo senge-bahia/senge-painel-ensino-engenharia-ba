@@ -1,0 +1,4 @@
+# Normaliza o fim de linha: o painel é montado no Windows e o fluxo anual roda no Linux; sem isto todo CSV apareceria como alterado.
+* text=auto
+*.pdf binary
+*.xlsx binary

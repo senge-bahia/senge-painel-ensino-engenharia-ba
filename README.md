@@ -10,6 +10,8 @@ Cursos de graduação (bacharelado e tecnológico) cujo título consta no Catál
 
 A ligação entre o nome do curso no Censo e o título do Catálogo está em `scripts/tabelas/correspondencia_cursos_titulos.csv`, feita à mão. Cursos tecnológicos sem título correspondente ficam fora das contagens e aparecem em `saida/painel/ensino_a_confirmar.csv`, para confirmação com o Crea-BA. O arquivo `titulos_confea_catalogo_jun2026_rascunho.csv` foi extraído do PDF e tem títulos truncados: serve de consulta, não de fonte.
 
+O mesmo arquivo lista também 9 bacharelados de engenharia que entram pela regra das engenharias, mas não têm título localizado no Catálogo (por exemplo "Engenharia" genérica e Engenharia de Dados); eles ficam como "Não classificada" em Modalidade do Sistema, sem suposição de modalidade.
+
 ## Fontes (todas públicas)
 
 | Dado | Fonte | Arquivo |

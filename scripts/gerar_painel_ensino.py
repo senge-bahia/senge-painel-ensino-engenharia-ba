@@ -99,7 +99,10 @@ def main():
              num(r["conceito_enade_continuo"]), num(r["idd_nota_padronizada"]), num(r["prop_mestres_ou_mais"]), num(r["prop_doutores"]),
              num(r["prop_regime_integral_parcial"]), num(r["cpc_continuo"]), faixa(r["cpc_faixa"])] for r in ler("ensino_qualidade.csv")]
     igc = [[r["id_ies"], num(r["ano_avaliacao"]), num(r["cursos_com_cpc_no_trienio"]), num(r["igc_continuo"]), faixa(r["igc_faixa"])] for r in ler("ensino_igc.csv")]
-    aconf = [r["curso no Censo"].title().replace(" De ", " de ").replace(" E ", " e ").replace(" Em ", " em ") for r in ler("ensino_a_confirmar.csv")]
+    nome_ok = lambda t: t.title().replace(" De ", " de ").replace(" E ", " e ").replace(" Em ", " em ")
+    ac = ler("ensino_a_confirmar.csv")
+    aconf = [nome_ok(r["curso no Censo"]) for r in ac if r["situação"].startswith("sem título")]
+    semtit = [nome_ok(r["curso no Censo"]) for r in ac if r["situação"].startswith("incluído")]
     anos = sorted({int(b["ano"]) for b in base})
     pf = ler("ensino_perfil.csv")
     pf_cols = [k for k in pf[0] if k not in ("ano", "formacao", "modalidade_sistema", "rede", "modalidade")]
@@ -107,7 +110,7 @@ def main():
     rais = [[int(r["ano"]), r["grupo"], r["sexo"], r["faixa_idade"], r["raca_cor"], r["setor"], num(r["vinculos"]), num(r["soma_remuneracao_media_reais"]), num(r["soma_remuneracao_salarios_minimos"])] for r in ler("ensino_mercado_rais.csv")]
     caged = [[int(r["ano"]), r["grupo"], r["sexo"], num(r["admissoes"]), num(r["desligamentos"]), num(r["saldo"]), num(r["mediana_salario_admissao"]), num(r["ultimo_mes_com_dados"])] for r in ler("ensino_mercado_caged.csv")]
 
-    dados = {"mun": mun, "ies": ies, "cur": cur, "rows": rows, "doc": doc, "qual": qual, "igc": igc, "aconf": aconf, "perfil": perfil, "rais": rais, "caged": caged, "mapa": mapa(),
+    dados = {"mun": mun, "ies": ies, "cur": cur, "rows": rows, "doc": doc, "qual": qual, "igc": igc, "aconf": aconf, "semtit": semtit, "perfil": perfil, "rais": rais, "caged": caged, "mapa": mapa(),
              "meta": {"gerado_em": date.today().isoformat(), "anos": anos}}
     texto = json.dumps(dados, ensure_ascii=False, separators=(",", ":"))
     modelo = (RAIZ / "scripts" / "dashboard_template_ensino.html").read_text(encoding="utf-8")

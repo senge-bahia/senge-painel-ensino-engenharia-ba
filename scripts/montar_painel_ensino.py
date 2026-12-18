@@ -96,6 +96,7 @@ def main():
 
     conferir = []
     a_confirmar = defaultdict(lambda: Counter())
+    sem_titulo = defaultdict(lambda: Counter())
     fora = Counter()
     base = []
     sem_grupo = set()
@@ -114,9 +115,11 @@ def main():
                 a_confirmar[(r["nome_curso"], tipo)][ano] += inteiro(r["matriculas"]) or 0
             continue
         cod = c["codigo_titulo"]
-        modsis = MOD_SISTEMA.get(cod[:2]) if cod else MOD_POR_GRUPO.get(c["grupo"], "Não classificada")
+        modsis = MOD_SISTEMA.get(cod[:2], "Não classificada") if cod else "Não classificada"  # sem título no Catálogo: não se supõe modalidade
         if tipo == "tec":
             modsis = MOD_SISTEMA.get(cod[:2], "Não classificada")
+        if not cod and tipo == "bach":
+            sem_titulo[r["nome_curso"]][ano] += inteiro(r["matriculas"]) or 0
         mun = r["id_municipio"]
         t = terr.get(mun)
         if not t:
@@ -179,6 +182,9 @@ def main():
     for (nome, tipo), anos in sorted(a_confirmar.items()):
         linhas.append([nome, "Tecnológico" if tipo == "tec" else "Bacharelado", anos.get(2015, ""), anos.get(2024, ""),
                        "sem título correspondente no Catálogo do Confea (jun/2026); fora das contagens até o Crea-BA confirmar"])
+    for nome, anos in sorted(sem_titulo.items()):
+        linhas.append([nome, "Bacharelado", anos.get(2015, ""), anos.get(2024, ""),
+                       "incluído pela regra das engenharias, mas sem título localizado no Catálogo do Confea (jun/2026); modalidade do Sistema: Não classificada"])
     for (nome, ano), m in sorted(fora.items()):
         pass
     gravar("ensino_a_confirmar.csv", ["curso no Censo", "grau", "matrículas 2015", "matrículas 2024", "situação"], linhas)
@@ -267,7 +273,7 @@ def main():
         if c is None:
             continue
         cod = c["codigo_titulo"]
-        modsis = MOD_SISTEMA.get(cod[:2]) if cod else MOD_POR_GRUPO.get(c["grupo"], "Não classificada")
+        modsis = MOD_SISTEMA.get(cod[:2], "Não classificada") if cod else "Não classificada"  # sem título no Catálogo: não se supõe modalidade
         if tipo == "tec":
             modsis = MOD_SISTEMA.get(cod[:2], "Não classificada")
         chave = (r["ano"], c["formacao"], modsis, "Pública" if r["rede"] == "1" else "Privada", "Presencial" if r["modalidade"] == "1" else "EaD")

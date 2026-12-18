@@ -8,6 +8,7 @@ Lê (dados_publicos_brutos/):
 Lê também scripts/tabelas/ (correspondência de cursos com títulos do Confea) e territorios_identidade_ba.csv.
 Grava em saida/painel/: ensino_base.csv, ensino_instituicoes.csv, ensino_qualidade.csv, ensino_igc.csv,
   ensino_municipios.csv, ensino_referencias.csv, ensino_conferir.csv, ensino_a_confirmar.csv.
+Grava também saida/planilha/*.csv (sem BOM, decimal com vírgula), que a planilha Google importa pelo endereço do repositório.
 Para com erro se uma engenharia aparecer sem grupo ou se um total não fechar.
 """
 import csv
@@ -272,7 +273,31 @@ def main():
         t[2] += b["concluintes"] or 0
     for a in (2015, 2024):
         print(f"  Controle {a}: ingressantes {tot[a][0]:,}  matrículas {tot[a][1]:,}  concluintes {tot[a][2]:,}".replace(",", "."))
+    exportar_planilha()
     print("OK")
+
+
+def exportar_planilha():
+    """Cópias dos CSVs para a planilha Google (IMPORTDATA): sem BOM e com vírgula decimal, que é o que a planilha em português lê como número."""
+    destino = RAIZ / "saida" / "planilha"
+    destino.mkdir(parents=True, exist_ok=True)
+    fontes = {"cursos": SAIDA / "ensino_base.csv", "instituicoes": SAIDA / "ensino_instituicoes.csv", "municipios": SAIDA / "ensino_municipios.csv",
+              "qualidade_cpc_2023": SAIDA / "ensino_qualidade.csv", "igc_2023": SAIDA / "ensino_igc.csv", "a_confirmar": SAIDA / "ensino_a_confirmar.csv",
+              "conferir": SAIDA / "ensino_conferir.csv", "referencias": SAIDA / "ensino_referencias.csv",
+              "correspondencia_cursos_titulos": TABELAS / "correspondencia_cursos_titulos.csv"}
+    for nome, f in fontes.items():
+        linhas = list(csv.reader(open(f, encoding="utf-8-sig", newline=""), delimiter=";"))
+        def virgula(v):
+            try:
+                float(v)
+            except ValueError:
+                return v
+            return v.replace(".", ",") if "." in v else v
+        with open(destino / f"{nome}.csv", "w", encoding="utf-8", newline="") as o:
+            w = csv.writer(o, delimiter=";")
+            w.writerow(linhas[0])
+            w.writerows([[virgula(v) for v in r] for r in linhas[1:]])
+    print(f"  saida/planilha: {len(fontes)} arquivos")
 
 
 if __name__ == "__main__":

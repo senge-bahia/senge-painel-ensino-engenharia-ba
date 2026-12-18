@@ -83,8 +83,9 @@ GRAU = {"1": "Bacharelado", "2": "Licenciatura", "3": "Tecnológico", "4": "Bach
 
 def main():
     print("Lendo Censo...")
-    cursos = ler(BRUTOS / "censo_cursos_recorte_ba_2015_2024.csv")
-    ies_rows = ler(BRUTOS / "censo_ies_recorte_2015_2024.csv")
+    # 2015-2024: Base dos Dados (BigQuery). 2025: microdados do INEP lidos por extrair_censo_2025.py (mesmo formato de colunas).
+    cursos = ler(BRUTOS / "censo_cursos_recorte_ba_2015_2024.csv") + ler(BRUTOS / "censo_cursos_recorte_ba_2025.csv")
+    ies_rows = ler(BRUTOS / "censo_ies_recorte_2015_2024.csv") + ler(BRUTOS / "censo_ies_recorte_2025.csv")
     terr = {r["cod_ibge"]: r for r in ler(RAIZ / "saida" / "painel" / "territorios_identidade_ba.csv")}
     corr = {}
     for r in ler(TABELAS / "correspondencia_cursos_titulos.csv"):
@@ -129,7 +130,7 @@ def main():
             "ano": ano, "id_ies": r["id_ies"], "instituicao": ies.get("nome", "(sem nome no Censo)"), "sigla": ies.get("sigla", ""),
             "id_curso": r["id_curso"], "curso": r["nome_curso"], "formacao": c["formacao"], "grupo": c["grupo"],
             "modalidade_sistema": modsis, "codigo_titulo": cod, "titulo_catalogo": c["titulo_catalogo"], "obs_titulo": c["observacao"],
-            "grau": GRAU.get(r["tipo_grau_academico"], ""), "modalidade": "Presencial" if r["tipo_modalidade_ensino"] == "1" else "EaD",
+            "grau": GRAU.get(r["tipo_grau_academico"], ""), "modalidade": {"1": "Presencial", "2": "EaD", "3": "Semipresencial"}[r["tipo_modalidade_ensino"]],
             "rede": "Pública" if r["rede"] == "1" else "Privada", "categoria": ORG_ADM.get(r["tipo_organizacao_administrativa"], r["tipo_organizacao_administrativa"]),
             "cod_ibge": mun, "municipio": t["municipio"] if t else "", "territorio": t["territorio_identidade"] if t else "",
             "vagas": inteiro(r["vagas"]) if r["tipo_modalidade_ensino"] == "1" else None, "inscritos": inteiro(r["inscritos"]),
@@ -154,7 +155,7 @@ def main():
         if b["matriculas"] is not None and b["ingressantes"] is not None and b["ingressantes"] > b["matriculas"]:
             ingr_maior += 1
     if ingr_maior:
-        conferir.append(["2015 a 2024", "", "", "", f"{ingr_maior} linhas curso×município×ano com ingressantes maiores que matrículas",
+        conferir.append(["2015 a 2025", "", "", "", f"{ingr_maior} linhas curso×município×ano com ingressantes maiores que matrículas",
                          "ocorre quando o aluno entra e sai no mesmo ano (cancelamento, transferência); o INEP conta o ingressante no ano e a matrícula só no fim", "mantido como está na fonte; não é erro"])
     dup = [k for k, v in por_linha.items() if v > 1]
     if dup:
@@ -180,14 +181,14 @@ def main():
     # a confirmar e fora do recorte
     linhas = []
     for (nome, tipo), anos in sorted(a_confirmar.items()):
-        linhas.append([nome, "Tecnológico" if tipo == "tec" else "Bacharelado", anos.get(2015, ""), anos.get(2024, ""),
+        linhas.append([nome, "Tecnológico" if tipo == "tec" else "Bacharelado", anos.get(2015, ""), anos.get(2025, ""),
                        "sem título correspondente no Catálogo do Confea (jun/2026); fora das contagens até o Crea-BA confirmar"])
     for nome, anos in sorted(sem_titulo.items()):
-        linhas.append([nome, "Bacharelado", anos.get(2015, ""), anos.get(2024, ""),
+        linhas.append([nome, "Bacharelado", anos.get(2015, ""), anos.get(2025, ""),
                        "incluído pela regra das engenharias, mas sem título localizado no Catálogo do Confea (jun/2026); modalidade do Sistema: Não classificada"])
     for (nome, ano), m in sorted(fora.items()):
         pass
-    gravar("ensino_a_confirmar.csv", ["curso no Censo", "grau", "matrículas 2015", "matrículas 2024", "situação"], linhas)
+    gravar("ensino_a_confirmar.csv", ["curso no Censo", "grau", "matrículas 2015", "matrículas 2025", "situação"], linhas)
 
     # instituições
     docentes_ok = lambda r: r["sigla_uf"] == "BA"
@@ -262,7 +263,16 @@ def main():
     # perfil dos alunos (sexo, idade, raça/cor, cotas, financiamento), mesmo critério de classificação da base
     perfil = defaultdict(lambda: None)
     colunas_perfil = None
-    for r in ler(BRUTOS / "censo_perfil_alunos_recorte_ba_2015_2024.csv"):
+    ppi24 = {(r["nome_curso"], r["rede"], r["modalidade"], r["grau"]): r for r in ler(BRUTOS / "censo_perfil_ppi_2024_ba.csv")}
+    linhas_perfil = ler(BRUTOS / "censo_perfil_alunos_recorte_ba_2015_2024.csv")
+    for r in linhas_perfil:
+        # total com perfil disponível: até 2024 é o total; em 2025 só o presencial tem perfil completo (ver extrair_censo_2025.py)
+        r["c_total_demo"], r["i_total_demo"] = r["c_total"], r["i_total"]
+        if r["ano"] == "2024":
+            # a partir de 2024 o INEP trocou "reserva étnica" por "pretos, pardos ou indígenas" (PPI): a Base dos Dados traz 0 no campo antigo
+            q = ppi24.get((r["nome_curso"], r["rede"], r["modalidade"], r["grau"]))
+            r["c_cota_etnica"], r["i_cota_etnica"] = (q["c_cota_etnica_ppi"], q["i_cota_etnica_ppi"]) if q else ("0", "0")
+    for r in linhas_perfil + ler(BRUTOS / "censo_perfil_alunos_recorte_ba_2025.csv"):
         if colunas_perfil is None:
             colunas_perfil = ["cursos"] + [k for k in r if k not in ("ano", "nome_curso", "rede", "modalidade", "grau", "cursos")]
         n = tira_prefixo(norm(r["nome_curso"]))
@@ -276,7 +286,7 @@ def main():
         modsis = MOD_SISTEMA.get(cod[:2], "Não classificada") if cod else "Não classificada"  # sem título no Catálogo: não se supõe modalidade
         if tipo == "tec":
             modsis = MOD_SISTEMA.get(cod[:2], "Não classificada")
-        chave = (r["ano"], c["formacao"], modsis, "Pública" if r["rede"] == "1" else "Privada", "Presencial" if r["modalidade"] == "1" else "EaD")
+        chave = (r["ano"], c["formacao"], modsis, "Pública" if r["rede"] == "1" else "Privada", {"1": "Presencial", "2": "EaD", "3": "Semipresencial"}[r["modalidade"]])
         if perfil[chave] is None:
             perfil[chave] = [0] * len(colunas_perfil)
         for i, k in enumerate(colunas_perfil):
@@ -301,8 +311,9 @@ def main():
     print(f"  perfil: {len(perfil)} linhas; RAIS: {len(rais)} linhas; Caged: {len(caged)} linhas")
 
     refs = [
-        ["Censo da Educação Superior, cursos de graduação, Bahia, 2015 a 2024", "INEP, via Base dos Dados (basedosdados.br_inep_censo_educacao_superior.curso)", "https://basedosdados.org/dataset/br-inep-censo-educacao-superior", date.today().isoformat(), "Censo 2024 (o de 2025 ainda não saiu)"],
-        ["Censo da Educação Superior, instituições", "INEP, via Base dos Dados (tabela ies)", "https://basedosdados.org/dataset/br-inep-censo-educacao-superior", date.today().isoformat(), "Censo 2024"],
+        ["Censo da Educação Superior, cursos de graduação, Bahia, 2015 a 2024", "INEP, via Base dos Dados (basedosdados.br_inep_censo_educacao_superior.curso)", "https://basedosdados.org/dataset/br-inep-censo-educacao-superior", date.today().isoformat(), "conferido contra os microdados oficiais do INEP: totais da Bahia iguais em todos os anos de 2015 a 2024"],
+        ["Censo da Educação Superior 2025, cursos de graduação, Bahia (tabela de aluno, nível local de oferta)", "INEP, microdados do Censo da Educação Superior 2025 (divulgado em 26/11/2026)", "https://download.inep.gov.br/microdados/microdados_censo_educacao_superior_2025.zip", date.today().isoformat(), "lido por scripts/extrair_censo_2025.py; ensino a distância contado pelos polos, como nos anos anteriores; semipresencial é formato novo de 2025; perfil dos alunos só do presencial"],
+        ["Censo da Educação Superior, instituições e docentes", "INEP, via Base dos Dados (tabela ies) até 2024; microdados do INEP em 2025", "https://basedosdados.org/dataset/br-inep-censo-educacao-superior", date.today().isoformat(), "docentes em exercício na instituição inteira (não por curso)"],
         ["CPC 2023", "INEP", "https://download.inep.gov.br/educacao_superior/indicadores/resultados/2023/CPC_2023.xlsx", date.today().isoformat(), "versão original de 11/04/2025"],
         ["IGC 2023", "INEP", "https://download.inep.gov.br/educacao_superior/indicadores/resultados/2023/IGC_2023.xlsx", date.today().isoformat(), "versão original de 11/04/2025"],
         ["Catálogo de Títulos Profissionais do Sistema Confea/Crea", "Confea (Resolução 1.162/2025)", "https://www.confea.org.br/catalogo-de-titulos-profissionais-2025", date.today().isoformat(), "versão de junho de 2026; títulos conferidos à mão contra o PDF"],
@@ -322,7 +333,7 @@ def main():
         t[0] += b["ingressantes"] or 0
         t[1] += b["matriculas"] or 0
         t[2] += b["concluintes"] or 0
-    for a in (2015, 2024):
+    for a in (2015, 2024, 2025):
         print(f"  Controle {a}: ingressantes {tot[a][0]:,}  matrículas {tot[a][1]:,}  concluintes {tot[a][2]:,}".replace(",", "."))
     exportar_planilha()
     print("OK")

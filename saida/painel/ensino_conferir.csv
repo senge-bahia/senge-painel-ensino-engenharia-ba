@@ -1,5 +1,6 @@
 ﻿ano;id_ies;id_curso;curso;anomalia;detalhe;regra aplicada
-2015 a 2024;;;;5226 linhas curso×município×ano com ingressantes maiores que matrículas;"ocorre quando o aluno entra e sai no mesmo ano (cancelamento, transferência); o INEP conta o ingressante no ano e a matrícula só no fim";"mantido como está na fonte; não é erro"
+2015 a 2025;;;;6372 linhas curso×município×ano com ingressantes maiores que matrículas;"ocorre quando o aluno entra e sai no mesmo ano (cancelamento, transferência); o INEP conta o ingressante no ano e a matrícula só no fim";"mantido como está na fonte; não é erro"
+;;;;503 combinações ano×curso×município×modalidade repetidas;[(2025, '1160097', '2927408', 'EaD'), (2025, '1287504', '2927408', 'EaD'), (2025, '1442949', '2927408', 'EaD')];somadas no painel
 ;;1070727;;mesmo código de curso em mais de uma instituição;1410,396;tratado como curso distinto por instituição
 ;;1070777;;mesmo código de curso em mais de uma instituição;1410,396;tratado como curso distinto por instituição
 ;;1178530;;mesmo código de curso em mais de uma instituição;1883,2037;tratado como curso distinto por instituição

@@ -88,7 +88,7 @@ def main():
         cur[cur_ix[k]] = [ies_ix[b["id_ies"]], b["id_curso"], b["curso"], b["formacao"], b["grupo"], b["modalidade_sistema"],
                           b["codigo_titulo"], b["titulo_catalogo"], b["obs_titulo"], b["grau"], b["rede"], b["categoria"]]
     for b in base:
-        rows.append([int(b["ano"]), cur_ix[(b["id_ies"], b["id_curso"])], mun_ix.get(int(b["cod_ibge"]), -1), 0 if b["modalidade"] == "Presencial" else 1,
+        rows.append([int(b["ano"]), cur_ix[(b["id_ies"], b["id_curso"])], mun_ix.get(int(b["cod_ibge"]), -1), {"Presencial": 0, "EaD": 1, "Semipresencial": 2}[b["modalidade"]],
                      num(b["vagas"]), num(b["inscritos"]), num(b["ingressantes"]), num(b["matriculas"]), num(b["concluintes"]),
                      num(b["ingressantes_fem"]), num(b["matriculas_fem"]), num(b["concluintes_fem"]), num(b["concluintes_preta"]), num(b["concluintes_parda"]),
                      num(b["ingressantes_reserva_vaga"]), num(b["ingressantes_fies"]), num(b["ingressantes_prouni"])])

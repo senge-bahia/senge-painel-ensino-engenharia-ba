@@ -1,6 +1,6 @@
 # Ensino de engenharia na Bahia (Senge Bahia)
 
-Painel com instituições, cursos, ingressantes, matriculados, formados e docentes dos cursos de graduação da Bahia cujos egressos recebem título profissional do Sistema Confea/Crea, de 2015 a 2024, o perfil de quem se forma (sexo, idade, cor ou raça, cotas e financiamento) e o emprego formal na área (RAIS e Caged). Uma página única (`index.html`), publicada pelo GitHub Pages e incorporada no Google Sites.
+Painel com instituições, cursos, ingressantes, matriculados, formados e docentes dos cursos de graduação da Bahia cujos egressos recebem título profissional do Sistema Confea/Crea, de 2015 a 2025, o perfil de quem se forma (sexo, idade, cor ou raça, cotas e financiamento) e o emprego formal na área (RAIS e Caged). Uma página única (`index.html`), publicada pelo GitHub Pages e incorporada no Google Sites.
 
 Autoria: Adinailson Guimarães de Oliveira, diretor de comunicação do Senge Bahia.
 
@@ -16,15 +16,25 @@ O mesmo arquivo lista também 9 bacharelados de engenharia que entram pela regra
 
 | Dado | Fonte | Arquivo |
 | --- | --- | --- |
-| Cursos, vagas, ingressantes, matrículas, concluintes | Censo da Educação Superior (INEP), 2015 a 2024, via Base dos Dados (BigQuery) | `dados_publicos_brutos/censo_cursos_recorte_ba_2015_2024.csv` |
-| Instituições e docentes (instituição inteira) | Censo da Educação Superior, tabela `ies` | `dados_publicos_brutos/censo_ies_recorte_2015_2024.csv` |
+| Cursos, vagas, ingressantes, matrículas, concluintes | Censo da Educação Superior (INEP). 2015 a 2024 via Base dos Dados (BigQuery), conferido contra os microdados oficiais; 2025 direto dos microdados do INEP | `dados_publicos_brutos/censo_cursos_recorte_ba_2015_2024.csv` e `censo_cursos_recorte_ba_2025.csv` |
+| Instituições e docentes (instituição inteira) | Censo da Educação Superior, tabela `ies` | `dados_publicos_brutos/censo_ies_recorte_2015_2024.csv` e `censo_ies_recorte_2025.csv` |
 | CPC e IGC | INEP, edição 2023 | `dados_publicos_brutos/CPC_2023.xlsx`, `IGC_2023.xlsx` |
-| Perfil de concluintes e ingressantes (sexo, idade, cor ou raça, reserva de vaga, FIES e Prouni) | Censo da Educação Superior, tabela `curso` | `dados_publicos_brutos/censo_perfil_alunos_recorte_ba_2015_2024.csv` |
+| Perfil de concluintes e ingressantes (sexo, idade, cor ou raça, reserva de vaga, FIES e Prouni) | Censo da Educação Superior, tabela `curso` | `dados_publicos_brutos/censo_perfil_alunos_recorte_ba_2015_2024.csv`, `censo_perfil_alunos_recorte_ba_2025.csv` e `censo_perfil_ppi_2024_ba.csv` (reserva de vaga por PPI em 2024, que a Base dos Dados traz zerada) |
 | Vínculos formais em ocupações de engenharia, agronomia e geologia na Bahia, 2015 a 2025 | RAIS (Ministério do Trabalho e Emprego), via Base dos Dados | `dados_publicos_brutos/rais_ocupacoes_engenharia_ba_2015_2025.csv` |
 | Admissões e desligamentos nas mesmas ocupações, 2020 a abril de 2026 | Novo Caged (Ministério do Trabalho e Emprego), via Base dos Dados | `dados_publicos_brutos/caged_ocupacoes_engenharia_ba_2020_2026.csv` |
 | Territórios de identidade | Governo da Bahia, via DIEESE | `saida/painel/territorios_identidade_ba.csv` |
 
-O INEP não publica docentes por curso. O Censo de 2025 foi divulgado em novembro de 2026 e ainda não foi incorporado: o BigQuery da Base dos Dados só tem dados até 2024, e a incorporação exige baixar os microdados do INEP.
+O INEP não publica docentes por curso.
+
+### Censo 2025: o que muda
+
+O Censo de 2025 foi divulgado em 26/11/2026 e vem direto dos microdados do INEP (`https://download.inep.gov.br/microdados/microdados_censo_educacao_superior_2025.zip`, 272 MB), lidos por `scripts/extrair_censo_2025.py`, sem BigQuery nem chave. Três diferenças em relação aos anos anteriores:
+
+- **EaD por polo.** Na tabela de cursos de 2025 o ensino a distância só aparece no local de registro do curso (na Bahia, 14 locais em 8 municípios). Os polos estão na tabela de alunos, no nível "local de oferta" (237 municípios). O painel usa esse nível, que dá os mesmos totais dos anos anteriores.
+- **Perfil só do presencial.** Nesse nível o INEP suprime valores pequenos de sexo, idade, cor, cotas e financiamento, então o perfil do EaD vem quase todo vazio. Em 2025 o perfil cobre o presencial (55% dos formados); a coluna "% dos formados com perfil publicado" mostra isso.
+- **Semipresencial.** Modalidade nova em 2025 (Decreto 12.456/2025), tratada à parte no painel.
+
+O INEP gravou alguns valores a partir de mil com ponto de milhar (por exemplo `1.273` para 1273); o extrator corrige isso e informa quantos casos tratou. Os formados caem de 6.913 (2024) para 4.854 (2025) no recorte: no presencial a queda acompanha a turma menor que entrou em 2020; no EaD o INEP não publicou explicação. Brasil todo ficou estável (1,334 mi para 1,342 mi).
 
 A RAIS e o Caged contam só emprego formal e informam a ocupação (CBO 2002), não o curso: não incluem autônomos, pessoas jurídicas nem quem trabalha fora da Bahia. Ocupações usadas: famílias 2140 e 2142 a 2149 (engenharia), 2134 (geologia e geofísica) e 2221 (agronomia); arquitetos (2141) ficam de fora.
 
@@ -33,6 +43,7 @@ A aba "Relatório" do painel reúne os principais achados com a fonte de cada n�
 ## Como refazer
 
 ```
+python scripts/extrair_censo_2025.py <zip do Censo 2025>   # só quando o Censo mudar: gera os CSVs de 2025
 python scripts/montar_painel_ensino.py   # monta saida/painel/ensino_*.csv e confere os totais
 python scripts/gerar_painel_ensino.py    # gera saida/painel_ensino_engenharia_ba.html
 ```
@@ -41,4 +52,4 @@ Copie o HTML gerado para `index.html` para atualizar a página. Precisa de `open
 
 ## O que não se atualiza sozinho
 
-Não há atualização automática. Os arquivos de `dados_publicos_brutos/` foram extraídos do BigQuery da Base dos Dados com uma consulta de leitura (ver `scripts/montar_painel_ensino.py`) e precisam ser refeitos quando sair um novo Censo (em geral entre setembro e dezembro) e um novo CPC. Automatizar isso exige ler os microdados direto do INEP, sem chave de acesso: está previsto, ainda não feito.
+Não há atualização automática. Os arquivos de `dados_publicos_brutos/` foram extraídos do BigQuery da Base dos Dados com uma consulta de leitura (ver `scripts/montar_painel_ensino.py`) e precisam ser refeitos quando sair um novo Censo (em geral entre setembro e dezembro) e um novo CPC. O Censo de 2025 já usa o extrator `scripts/extrair_censo_2025.py`, que lê o ZIP do INEP sem chave; falta só automatizar o download e a rodada anual.

@@ -83,7 +83,7 @@ jobs:
         if: steps.v.outputs.achou == 'sim' && (steps.ramo.outputs.existe == 'nao' || env.SIMULAR == 'true')
         run: |
           mkdir -p "$RUNNER_TEMP/inep"
-          curl -fL --retry 6 --retry-all-errors --retry-delay 15 -o "$RUNNER_TEMP/inep/censo.zip" "${{ steps.v.outputs.url }}"
+          curl -fsSL --retry 6 --retry-all-errors --retry-delay 15 -o "$RUNNER_TEMP/inep/censo.zip" "${{ steps.v.outputs.url }}"
           ls -l "$RUNNER_TEMP/inep/censo.zip"
 
       - name: Extrair o recorte da Bahia

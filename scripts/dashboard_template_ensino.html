@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/*FAVICON*/">
+<title>Senge Bahia – Ensino de engenharia na Bahia</title>
+<style>
+:root{--azul:#121E63;--azul2:#0b1440;--verm:#E72B3B;--ink:#1a1a2b;--mut:#5a5f73;--line:#dde1ea;--bg:#f4f6fb;--ok:#1f7a3f;--alerta:#8B1E2F;--c1:#121E63;--c2:#6f7cc4;--c3:#b9bdc9;--c4:#E72B3B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Open Sans',Arial,sans-serif;font-size:14px}
+.top{background:linear-gradient(135deg,var(--azul),var(--azul2));color:#fff;padding:16px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:19px;margin:0;font-weight:700}
+.top .sub{font-size:12.5px;color:#d7ddf5;flex-basis:100%;margin-top:-6px}
+.q{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:var(--azul);font:700 11px/1 Arial,sans-serif;cursor:pointer;padding:0;margin-left:6px;vertical-align:middle;flex:none}
+.q:hover,.q:focus-visible{background:var(--verm);border-color:var(--verm);color:#fff;outline:none}
+.top .q{color:#fff}
+.top .marca{height:38px;width:auto;display:block;margin-right:6px}
+.top .tit{display:flex;align-items:center;gap:0;flex-wrap:wrap}
+footer .marca{height:26px;width:auto;margin-right:14px}
+footer{flex-wrap:wrap;gap:6px}
+footer .aut{flex-basis:100%;margin-top:6px;font-size:12px;color:var(--mut)}
+footer .aut a{color:var(--azul)}
+.pl{margin-left:auto;display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--azul);font:600 12.5px/1 inherit;padding:8px 12px;border-radius:6px;text-decoration:none;border:1px solid #fff}
+.pl:hover,.pl:focus-visible{background:var(--verm);border-color:var(--verm);color:#fff;outline:none}
+.top .pl+.q{margin-left:0}
+footer .pl{margin-left:12px;background:transparent;color:var(--azul);border:1px solid var(--azul)}
+footer .pl:hover{color:#fff}
+.bar{background:#fff;border-bottom:1px solid var(--line);padding:10px 24px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;z-index:20}
+@media(min-width:900px){.bar{position:sticky;top:0}thead tr.fl th{top:31px}}
+.bar .lbl{font-size:11px;font-weight:700;color:var(--azul);text-transform:uppercase;letter-spacing:.04em}
+.ms{position:relative}
+.ms>button,.btn,select{font:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);cursor:pointer}
+.ms>button:hover,.btn:hover,select:hover{border-color:var(--verm)}
+.ms>button b{color:var(--azul)}
+.ms .pn{display:none;position:absolute;left:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(18,30,99,.18);min-width:250px;max-width:340px;z-index:30;padding:8px}
+.ms.open .pn{display:block}
+.ms .pn .act{display:flex;gap:8px;margin-bottom:6px}
+.ms .pn .act button{font-size:11.5px;padding:3px 8px;border:1px solid var(--line);border-radius:5px;background:#fff;cursor:pointer;color:var(--azul)}
+.ms .pn input[type=text]{width:100%;font:inherit;font-size:12.5px;padding:5px 8px;border:1px solid var(--line);border-radius:5px;margin-bottom:6px}
+.ms .lst{max-height:260px;overflow:auto}
+.ms label{display:flex;gap:8px;align-items:center;padding:3px 4px;font-size:13px;cursor:pointer;border-radius:4px}
+.ms label:hover{background:#eef1fb}
+.btn.lim{color:var(--azul);font-weight:600}
+.resumo{margin-left:auto;font-size:12.5px;color:var(--mut)}
+.tabs{background:#fff;border-bottom:1px solid var(--line);padding:0 24px;display:flex;gap:2px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:11px 14px;font:inherit;font-size:13.5px;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tabs button.on{color:var(--azul);font-weight:700;border-bottom-color:var(--verm)}
+main{padding:18px 24px 40px}
+.sec{display:none}.sec.on{display:block}
+h2{font-size:13px;color:var(--azul);text-transform:uppercase;letter-spacing:.04em;margin:22px 0 10px;display:flex;align-items:center}
+h2:first-child{margin-top:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.card{background:#fff;border:1px solid var(--line);border-left:3px solid var(--verm);border-radius:8px;padding:11px 14px}
+.card .l{font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em;display:flex;align-items:center}
+.card .v{font-size:22px;font-weight:700;color:var(--azul);margin-top:3px}
+.card .s{font-size:11.5px;color:var(--mut);margin-top:2px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.pan{background:#fff;border:1px solid var(--line);border-radius:8px;padding:13px 15px}
+.pan h3{font-size:12px;margin:0 0 10px;color:var(--azul);text-transform:uppercase;letter-spacing:.03em;display:flex;align-items:center}
+.hb{display:grid;grid-template-columns:minmax(110px,34%) 1fr 96px;gap:8px;align-items:center;margin:5px 0;font-size:12.5px}
+.hb .t{background:#eef1fb;border-radius:4px;height:15px;overflow:hidden}
+.hb .f{height:100%;border-radius:4px}
+.hb .v{font-variant-numeric:tabular-nums;color:var(--azul);font-weight:600;white-space:nowrap;text-align:right}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-top:8px;color:var(--mut)}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.tools{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.tools .cnt{font-size:12.5px;color:var(--mut)}
+.tools .btn{margin-left:auto;font-size:12px;padding:5px 9px}
+.tw{max-height:620px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+thead tr:first-child th{position:sticky;top:0;background:var(--azul);color:#fff;font-weight:600;cursor:pointer;z-index:2}
+thead tr:first-child th .q{color:#fff;margin-left:4px}
+thead tr.fl th{position:sticky;top:31px;background:#eef1fb;padding:4px 6px;z-index:2;cursor:default}
+thead tr.fl select{width:100%;max-width:170px;font-size:11.5px;padding:3px 4px}
+tbody tr:hover{background:#eef3fc}
+tr.det td{background:#f8f9fd;white-space:normal;padding:8px 14px}
+tr.det table{font-size:12px}
+.tag{font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid var(--line);background:#f0f1f8;color:var(--azul);white-space:nowrap;display:inline-block}
+.tag.ok{background:#eaf7ee;border-color:#bfe5cc;color:var(--ok)}
+.tag.bad{background:#fbe9eb;border-color:#f0bcc2;color:var(--alerta)}
+.tag.mid{background:#fff6e0;border-color:#efd9a0;color:#7a5a00}
+.alert{color:var(--alerta);font-weight:700}
+.nd{color:#9aa0b4}
+.mod{display:none;position:fixed;inset:0;background:rgba(11,20,64,.55);z-index:100;align-items:center;justify-content:center;padding:16px}
+.mod.on{display:flex}
+.mod .bx{background:#fff;border-radius:10px;max-width:620px;max-height:86vh;overflow:auto;padding:20px 24px;box-shadow:0 16px 48px rgba(0,0,0,.35);position:relative}
+.mod h4{margin:0 26px 10px 0;font-size:16px;color:var(--azul)}
+.mod p,.mod li{font-size:13.5px;line-height:1.55;margin:0 0 9px}
+.mod ul{padding-left:20px;margin:0 0 9px}
+.mod .x{position:absolute;right:12px;top:10px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--mut)}
+footer{padding:0 24px 30px;font-size:12px;color:var(--mut);display:flex;align-items:center}
+.ficha{background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px 24px;max-width:980px}
+.ficha h1{font-size:20px;color:var(--azul);margin:0 0 2px}
+.ficha h5{font-size:12.5px;color:var(--azul);text-transform:uppercase;letter-spacing:.04em;margin:18px 0 6px;border-bottom:1px solid var(--line);padding-bottom:3px}
+.ficha .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px 18px}
+.ficha .kv div span{display:block;font-size:10.5px;color:var(--mut);text-transform:uppercase}
+.ficha .kv div b{font-size:15px;color:var(--azul)}
+.vazio{padding:30px;text-align:center;color:var(--mut)}
+.mapa-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);gap:14px}
+.mp-box{position:relative;padding:8px}
+#mp{width:100%;height:auto;max-height:78vh;display:block;touch-action:none;cursor:grab;background:#f7f8fc;border-radius:6px}
+#mp path{stroke:#fff;stroke-width:.7px;vector-effect:non-scaling-stroke;cursor:pointer}
+#mp path.hv{stroke:#121E63;stroke-width:1.4px}#mp path.hv2{stroke:#E72B3B;stroke-width:2px}#mp path.sel{stroke:#000;stroke-width:2.2px}
+.mp-zoom{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;gap:4px;z-index:3}.mp-zoom .btn{width:32px;padding:4px 0;font-size:16px;line-height:1}
+.mp-tt{display:none;position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 18px rgba(18,30,99,.2);padding:7px 10px;font-size:12.5px;max-width:240px;z-index:5}
+.lg{display:grid;grid-template-columns:16px 1fr auto;gap:8px;align-items:center;padding:4px 6px;border-radius:5px;font-size:13px;cursor:pointer}
+.lg:hover{background:#eef1fb}.lg.on{background:#e3e8fb;outline:1px solid var(--azul)}.lg.off{cursor:default;color:var(--mut)}.lg.off:hover{background:none}
+.lg i{width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.12)}.lg b{color:var(--azul)}
+.hb.rk{cursor:pointer}.hb.rk:hover{background:#eef1fb}
+@media(max-width:820px){.mapa-grid{grid-template-columns:1fr}}
+@media(max-width:640px){.bar,.tabs,main,.top,footer{padding-left:12px;padding-right:12px}.cards{grid-template-columns:repeat(2,1fr)}.card .v{font-size:18px}.resumo{margin-left:0;flex-basis:100%}.grid2{grid-template-columns:1fr}}
+@media print{.top,.bar,.tabs,footer,.noprint,.q{display:none!important}body{background:#fff}main{padding:0}.sec{display:none!important}#t-fic{display:block!important}.ficha{border:0;padding:0;max-width:none}}
+.alert-nota{background:#fff6e0;border:1px solid #efd9a0;color:#7a5a00;border-radius:6px;padding:7px 12px;font-size:12.5px;margin:0 0 8px}
+.ms>button select{font:inherit;font-size:13px}
+
+</style>
+</head>
+<body>
+<div class="top">
+  <a href="https://sengeba.org.br" target="_blank" rel="noopener" title="Senge Bahia"><img class="marca" src="/*LOGO_BRANCA*/" alt="Senge Bahia, Sindicato dos Engenheiros"></a>
+  <h1>Ensino de engenharia na Bahia</h1><button class="q" data-h="sobre" title="Sobre este painel">?</button>
+  <div class="sub">Cursos que dão título profissional no Sistema Confea/Crea: engenharias, agronomia, geociências e tecnólogos · 2015 a 2024 · Senge Bahia</div>
+</div>
+<div class="bar" id="bar"></div>
+<div class="tabs" id="tabs"></div>
+<main>
+  <section class="sec" id="t-pan"></section>
+  <section class="sec" id="t-map"></section>
+  <section class="sec" id="t-ins"></section>
+  <section class="sec" id="t-cur"></section>
+  <section class="sec" id="t-for"></section>
+  <section class="sec" id="t-doc"></section>
+  <section class="sec" id="t-fic"></section>
+</main>
+<footer><a href="https://sengeba.org.br" target="_blank" rel="noopener" title="Senge Bahia"><img class="marca" src="/*LOGO_AZUL*/" alt="Senge Bahia"></a><span id="atu">Fontes públicas.</span> <button class="q" data-h="fontes" title="Fontes e metodologia">?</button><div class="aut">Autoria: <b>Adinailson Guimarães de Oliveira</b>, diretor de comunicação do Senge Bahia · <a href="mailto:adinailson88@gmail.com">adinailson88@gmail.com</a></div></footer>
+<div class="mod" id="mod"><div class="bx"><button class="x" aria-label="Fechar">×</button><div id="modc"></div></div></div>
+
+<script>
+const D=/*DADOS*/null;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fN=(v,d)=>{d=typeof d==='number'?d:0;return v==null?'–':Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})};
+const fR=v=>v==null?'–':'R$ '+fN(v,0);
+const fR2=v=>v==null?'–':'R$ '+fN(v,2);
+const fMi=v=>v==null?'–':(Math.abs(v)>=1e9?'R$ '+fN(v/1e9,2)+' bi':Math.abs(v)>=1e6?'R$ '+fN(v/1e6,1)+' mi':Math.abs(v)>=1e3?'R$ '+fN(v/1e3,0)+' mil':'R$ '+fN(v,0));
+const fP=(v,d)=>v==null?'–':fN(v,typeof d==='number'?d:1)+'%';
+const sum=a=>a.reduce((s,x)=>s+(x||0),0);
+const med=a=>{a=a.filter(x=>x!=null).sort((x,y)=>x-y);if(!a.length)return null;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const uniq=a=>[...new Set(a)];
+const ptSort=(a,b)=>String(a).localeCompare(String(b),'pt-BR');
+const toObj=t=>t.rows.map(r=>{const o={};t.cols.forEach((c,i)=>o[c]=r[i]);return o});
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const ANOS=D.meta.anos,ANO0=ANOS[ANOS.length-1];
+const MUN=D.mun.map(a=>({cod:a[0],nome:a[1],terr:a[2]}));const mByCod={};MUN.forEach(m=>mByCod[m.cod]=m);
+const IES=D.ies.map(a=>({id:a[0],nome:a[1],sigla:a[2],uf:a[3],munSede:a[4],terrSede:a[5],cat:a[6],org:a[7]}));
+IES.forEach(i=>{i.label=i.sigla&&norm(i.sigla)!==norm(i.nome)?i.nome+' ('+i.sigla+')':i.nome});
+const iesById={};IES.forEach(i=>iesById[i.id]=i);
+const CUR=D.cur.map(a=>({ies:IES[a[0]],id:a[1],curso:a[2],formacao:a[3],grupo:a[4],modsis:a[5],cod:a[6],titulo:a[7],obs:a[8],grau:a[9],rede:a[10],cat:a[11]}));
+CUR.forEach(c=>{c.cl=c.formacao==='Tecnólogo'?c.titulo:c.grupo;c.key=c.ies.id+'|'+c.id});
+const curByKey={};CUR.forEach(c=>curByKey[c.key]=c);
+const R=D.rows.map(a=>({a:a[0],c:CUR[a[1]],m:a[2]>=0?MUN[a[2]]:null,e:a[3],vg:a[4],insc:a[5],ig:a[6],mt:a[7],cc:a[8],igf:a[9],mtf:a[10],ccf:a[11],cp:a[12],cpa:a[13],rs:a[14],fi:a[15],pu:a[16]}));
+const DOC=D.doc.map(a=>({a:a[0],ies:IES[a[1]],doc:a[2],mes:a[3],dou:a[4],int:a[5],hor:a[6],cur:a[7]}));
+const QUAL={};D.qual.forEach(a=>{QUAL[a[0]+'|'+a[1]]={ano:a[2],area:a[3],mun:a[4],insc:a[5],part:a[6],enade:a[7],idd:a[8],mes:a[9],dou:a[10],reg:a[11],cpc:a[12],faixa:a[13]}});
+const IGC={};D.igc.forEach(a=>{IGC[a[0]]={ano:a[1],ncur:a[2],igc:a[3],faixa:a[4]}});
+const FORMS=['Engenharia','Agronomia','Outros bacharelados do Sistema','Tecnólogo'];
+const FCOR={'Engenharia':'var(--c1)','Agronomia':'var(--c2)','Outros bacharelados do Sistema':'var(--c3)','Tecnólogo':'var(--c4)'};
+const pctF=(a,b)=>b>0?a/b*100:null;
+
+/* ---------- filtros globais ---------- */
+const G={ter:new Set(),mun:new Set(),ies:new Set(),form:new Set(),mods:new Set(),cl:new Set(),rede:new Set(),mode:new Set()};let ANO=ANO0;
+const ok=(s,v)=>s.size===0||s.has(v);
+const pass=(r,semGeo)=>ok(G.form,r.c.formacao)&&ok(G.mods,r.c.modsis)&&ok(G.cl,r.c.cl)&&ok(G.rede,r.c.rede)&&ok(G.mode,r.e?'EaD':'Presencial')&&ok(G.ies,r.c.ies.id)&&(semGeo||(ok(G.ter,r.m?r.m.terr:'')&&ok(G.mun,r.m?r.m.cod:0)));
+const rowsAll=()=>R.filter(r=>pass(r));
+const rowsAno=a=>R.filter(r=>r.a===(a||ANO)&&pass(r));
+function agg(rs){const o={ig:0,mt:0,cc:0,vg:0,ccf:0,igf:0,mtf:0,cp:0,cpa:0,igP:0,igE:0,ies:new Set(),curP:new Set(),curE:new Set(),polos:new Set(),mun:new Set(),n:0};
+ rs.forEach(r=>{o.n++;o.ig+=r.ig||0;o.mt+=r.mt||0;o.cc+=r.cc||0;o.vg+=r.vg||0;o.ccf+=r.ccf||0;o.igf+=r.igf||0;o.mtf+=r.mtf||0;o.cp+=r.cp||0;o.cpa+=r.cpa||0;if(r.e)o.igE+=r.ig||0;else o.igP+=r.ig||0;
+  if((r.mt||0)>0){o.ies.add(r.c.ies.id);(r.e?o.curE:o.curP).add(r.c.key);if(r.m)o.mun.add(r.m.cod);if(r.e&&r.m)o.polos.add(r.c.key+'|'+r.m.cod)}});return o}
+const lim=(a,n)=>a.slice(0,n);
+
+/* ---------- ajuda ---------- */
+const H={
+sobre:['Sobre este painel',`<p>Reúne dados públicos sobre os cursos de graduação da Bahia cujos egressos recebem título profissional do Sistema Confea/Crea: engenharias, agronomia, geologia, geofísica, geografia (bacharelado), urbanismo, design de interiores e tecnólogos com título no Catálogo do Confea. Mostra instituições, cursos, ingressantes, matriculados, formados (concluintes) e o corpo docente das instituições, de 2015 a 2024.</p><p>O objetivo é dar ao Senge Bahia um retrato do ensino que forma os futuros profissionais, para orientar a atuação do sindicato junto aos estudantes.</p><p>Um traço significa que o dado não existe na fonte ou não se aplica. Nunca é um zero confirmado.</p><p><b>Autoria:</b> Adinailson Guimarães de Oliveira, diretor de comunicação do Senge Bahia. Contato: <a href="mailto:adinailson88@gmail.com">adinailson88@gmail.com</a>.</p>`],
+fontes:['Fontes e metodologia',`<ul><li><b>Cursos, vagas, ingressantes, matrículas e concluintes:</b> Censo da Educação Superior (INEP), de 2015 a 2024, pela Base dos Dados. O Censo de 2025 ainda não foi publicado. Cada linha é um curso em um município; nos cursos a distância (EaD) o município é o do polo de apoio presencial.</li><li><b>O que entra:</b> cursos de graduação cujo título consta no Catálogo de Títulos Profissionais do Confea (versão de junho de 2026, Resolução Confea 1.162/2025). Licenciaturas, tecnólogos de informática sem título no Catálogo, Arquitetura e Urbanismo (CAU) e cursos técnicos de nível médio ficam fora.</li><li><b>Qualidade:</b> CPC 2023 e IGC 2023 (INEP), só para os cursos e instituições avaliados naquele ciclo.</li><li><b>Docentes:</b> Censo da Educação Superior, total da instituição inteira, no município da sede. O INEP não publica docentes por curso.</li><li><b>Territórios de identidade:</b> classificação do Governo da Bahia, conforme divulgada pelo DIEESE.</li></ul><p><b>Cursos a confirmar com o Crea-BA</b> (sem título correspondente no Catálogo, fora das contagens): `+D.aconf.map(x=>esc(x)).join('; ')+`.</p><p>Títulos compartilhados com outra área, como Design de Interiores, Urbanismo e tecnólogos de gestão (Qualidade, Cooperativas, Agronegócio), entram porque constam no Catálogo, mas o registro também pode ser feito em outro conselho.</p>`],
+filtros:['Filtros do painel',`<p>Os filtros do topo valem para todas as abas. Em cada lista é possível marcar várias opções. Sem nenhuma marcada, vale tudo. O ano é de escolha única.</p><p>Abaixo dos títulos das tabelas há uma lista de escolha por coluna, que refina só aquela tabela. O botão Baixar CSV exporta o que está na tela.</p>`],
+ano:['Ano','<p>Ano do Censo da Educação Superior. As abas de resumo, mapa, instituições e cursos mostram o ano escolhido. Os gráficos de evolução mostram todos os anos e respeitam os demais filtros.</p>'],
+formacao:['Formação',`<ul><li><b>Engenharia:</b> bacharelados em Engenharia, de qualquer modalidade.</li><li><b>Agronomia:</b> bacharelado em Agronomia (Engenharia Agronômica), com título de Engenheiro Agrônomo.</li><li><b>Outros bacharelados do Sistema:</b> Geologia, Geofísica, Geografia (bacharelado), Urbanismo e Design de Interiores.</li><li><b>Tecnólogo:</b> cursos superiores de tecnologia com título de tecnólogo no Catálogo do Confea.</li></ul>`],
+modsis:['Modalidade do Sistema',`<p>Agrupamento do título pelo Catálogo do Confea: Civil, Eletricista, Mecânica e Metalúrgica, Química, Geologia e Minas, Agrimensura, Agronomia e Segurança do Trabalho. Engenharias sem título no Catálogo foram classificadas pelo grupo do curso.</p>`],
+cl:['Curso',`<p>Para engenharias e demais bacharelados, o grupo do curso (por exemplo Civil, Elétrica, Computação). Para tecnólogos, o título do Catálogo do Confea a que o curso corresponde.</p>`],
+rede:['Rede','<p>Pública: instituições federais, estaduais e municipais. Privada: com fins lucrativos, sem fins lucrativos, comunitárias e confessionais.</p>'],
+mode:['Presencial ou EaD','<p>Presencial: curso oferecido em sala, no município do curso. EaD: curso a distância, contado pelos polos de apoio presencial localizados na Bahia, ainda que a instituição esteja em outro estado.</p>'],
+terr:['Território e município','<p>Para cursos presenciais, o município do curso. Para EaD, o município do polo. Os territórios de identidade são os do Governo da Bahia.</p>'],
+c_inst:['Instituições com curso do recorte','<p>Instituições com pelo menos um curso do recorte com matrícula no ano e no filtro, localizado na Bahia. Instituições com sede em outro estado entram quando têm curso ou polo na Bahia.</p>'],
+c_pres:['Cursos presenciais','<p>Cursos presenciais distintos com matrícula no ano. Um mesmo curso oferecido em dois municípios conta como dois cursos, porque o Censo dá um código para cada local.</p>'],
+c_ead:['Cursos EaD com polo na Bahia','<p>Cursos a distância distintos com matrícula em polos baianos. Um curso EaD tem vários polos: o número de polos é o de pares curso × município.</p>'],
+c_ingr:['Ingressantes','<p>Estudantes que entraram no curso no ano, por vestibular, Enem, transferência ou outras formas, segundo o Censo. Pode ser maior que as matrículas quando o aluno entra e sai no mesmo ano.</p>'],
+c_matr:['Matrículas','<p>Estudantes vinculados aos cursos no ano do Censo, de qualquer período do curso.</p>'],
+c_conc:['Formados (concluintes)','<p>Estudantes que concluíram o curso no ano, segundo o Censo.</p>'],
+c_fem:['% de mulheres entre os formados','<p>Parte dos concluintes do ano que são mulheres, no filtro escolhido.</p>'],
+serie:['Evolução de ingressantes','<p>Ingressantes por ano, separados em presencial e a distância, para os filtros escolhidos (menos o ano). Mostra a virada para o EaD: a partir de 2019 os ingressantes a distância crescem muito mais que os presenciais.</p>'],
+form_g:['Matrículas por formação','<p>Matrículas do ano escolhido, separadas por formação.</p>'],
+mod_g:['Matrículas por modalidade do Sistema','<p>Matrículas do ano escolhido, agrupadas pela modalidade do Sistema Confea/Crea do título do curso.</p>'],
+rede_g:['Matrículas por rede e categoria','<p>Matrículas do ano escolhido pela rede da instituição e pela categoria administrativa informada no Censo.</p>'],
+top_i:['Maiores instituições','<p>Instituições com mais matrículas no ano e no filtro.</p>'],
+top_m:['Municípios com mais matrículas','<p>Municípios com mais matrículas no ano e no filtro: presencial no município do curso, EaD no município do polo.</p>'],
+mapa:['Como ler o mapa',`<p>Cada município é pintado conforme o indicador escolhido em Colorir por, para o ano e os filtros escolhidos. Municípios sem oferta aparecem em cinza.</p><ul><li>Passe o mouse para ver o valor. Clique para abrir o resumo ao lado.</li><li>Ao passar o mouse, os municípios do mesmo território de identidade ganham contorno escuro.</li><li>Clique em uma faixa da legenda para destacar só aquela faixa.</li><li>Use os botões de mais e menos para ampliar, arraste o mapa, ou dê dois cliques para aproximar. Com a tecla Ctrl, a roda do mouse também amplia.</li></ul>`],
+solead:['Municípios com oferta só a distância','<p>Municípios do filtro onde há matrículas no ano, mas só em polos de cursos a distância, sem curso presencial.</p>'],
+terr_t:['Resumo por território de identidade','<p>Totais do ano e do filtro por território de identidade. Mostra a concentração da oferta em Salvador e na Região Metropolitana.</p>'],
+inst:['Instituições','<p>Uma linha por instituição, para o ano e os filtros. Clique na linha para ver os cursos. O IGC é o Índice Geral de Cursos (INEP, 2023): faixa de 1 a 5, calculada para a instituição toda e não só para os cursos do recorte. Docentes só aparecem para instituições com sede na Bahia e valem para todos os cursos da instituição.</p>'],
+curso:['Cursos','<p>Um curso por linha. O curso presencial é um por município; o EaD é um só, somando todos os polos baianos. O CPC (Conceito Preliminar de Curso, faixa de 1 a 5) e o Enade vêm do ciclo de 2023, e só os cursos avaliados naquele ciclo têm valor.</p>'],
+form_t:['Formados por formação','<p>Concluintes por ano e formação, para os filtros escolhidos.</p>'],
+perfil:['Perfil dos formados','<p>Parte de mulheres e de pessoas pretas e pardas entre os concluintes. A cor é autodeclarada e há concluintes sem declaração, então a soma dos grupos não fecha 100%.</p>'],
+aprox:['Relação de conclusão (aproximação)','<p>Concluintes do ano divididos pelos ingressantes de cinco anos antes. É uma aproximação: não acompanha a mesma turma e cursos com duração diferente de cinco anos distorcem a conta. Só aparece onde a coorte de ingressantes tem 100 ou mais estudantes.</p>'],
+doc:['Docentes das instituições','<p>Docentes em exercício na instituição inteira, em todos os cursos, segundo o Censo. Valem só para instituições com sede na Bahia. O INEP não publica docentes por curso. Titulação é a maior titulação: mestres e doutores somados dão a proporção de docentes com pós-graduação stricto sensu.</p>'],
+cpc:['Qualidade dos cursos (CPC 2023)',`<p>Indicadores do Conceito Preliminar de Curso do ciclo de 2023, para os cursos avaliados naquele ciclo.</p><ul><li><b>Enade (contínuo):</b> desempenho dos concluintes, de 0 a 5.</li><li><b>IDD:</b> nota padronizada do indicador de diferença entre desempenho observado e esperado.</li><li><b>Mestres ou mais, doutores, regime de trabalho:</b> proporção de docentes do curso com mestrado ou doutorado, só com doutorado e em tempo integral ou parcial.</li><li><b>CPC:</b> conceito do curso, faixa de 1 a 5.</li></ul>`],
+igc:['IGC 2023','<p>Índice Geral de Cursos do INEP: mede a qualidade da instituição toda, de 1 a 5, combinando graduação e pós-graduação.</p>'],
+ficha:['Ficha da instituição','<p>Resumo imprimível. Escolha a instituição na lista e use Imprimir ou salvar em PDF. Reúne os cursos, a série de ingressantes, matrículas e formados, o corpo docente e a qualidade, com as mesmas regras das demais abas. A ficha não muda com os filtros de formação.</p>']
+};
+function abrir(k){const h=H[k];if(!h)return;document.getElementById('modc').innerHTML='<h4>'+esc(h[0])+'</h4>'+h[1];document.getElementById('mod').classList.add('on')}
+document.addEventListener('click',e=>{const q=e.target.closest('.q');if(q&&q.dataset.h){e.stopPropagation();abrir(q.dataset.h);return}
+ if(e.target.id==='mod'||e.target.closest('.x'))document.getElementById('mod').classList.remove('on');
+ document.querySelectorAll('.ms.open').forEach(m=>{if(!m.contains(e.target))m.classList.remove('open')})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('mod').classList.remove('on')});
+const Q=k=>'<button class="q" data-h="'+k+'" title="Explicação">?</button>';
+
+function Multi(host,o){const w=document.createElement('div');w.className='ms';host.appendChild(w);
+ let busca='';
+ function draw(){const opts=o.options();const n=o.sel.size;
+  w.innerHTML='<button type="button">'+esc(o.label)+': <b>'+(n?n+' selecionado'+(n>1?'s':''):'todos')+'</b> ▾</button><div class="pn"><div class="act"><button type="button" data-a="all">Marcar todos</button><button type="button" data-a="none">Limpar</button></div>'+(o.search?'<input type="text" placeholder="Buscar na lista">':'')+'<div class="lst"></div></div>';
+  const lst=w.querySelector('.lst');
+  lst.innerHTML=opts.filter(x=>!busca||norm(x.label).includes(norm(busca))).map(x=>'<label><input type="checkbox" value="'+esc(x.v)+'"'+(o.sel.has(x.v)?' checked':'')+'> '+esc(x.label)+'</label>').join('');
+  w.querySelector('button').onclick=e=>{e.stopPropagation();const open=w.classList.contains('open');document.querySelectorAll('.ms.open').forEach(m=>m.classList.remove('open'));if(!open)w.classList.add('open')};
+  w.querySelector('.pn').onclick=e=>e.stopPropagation();
+  w.querySelectorAll('.act button').forEach(b=>b.onclick=()=>{o.sel.clear();if(b.dataset.a==='all')opts.forEach(x=>o.sel.add(x.v));o.change();keep()});
+  lst.querySelectorAll('input').forEach(i=>i.onchange=()=>{const v=o.num?Number(i.value):i.value;i.checked?o.sel.add(v):o.sel.delete(v);o.change();keep()});
+  const s=w.querySelector('input[type=text]');if(s){s.value=busca;s.oninput=()=>{busca=s.value;keep(true)}}}
+ function keep(foco){const open=w.classList.contains('open');const sc=w.querySelector('.lst')?w.querySelector('.lst').scrollTop:0;draw();if(open)w.classList.add('open');w.querySelector('.lst').scrollTop=sc;if(foco){const s=w.querySelector('input[type=text]');if(s){s.focus();s.setSelectionRange(s.value.length,s.value.length)}}}
+ draw();return{redraw:keep}}
+
+function csvDown(nome,cols,rows){const cab=cols.map(c=>c.label).join(';');
+ const corpo=rows.map(r=>cols.map(c=>{const v=r[c.k];if(v==null)return'';if(typeof v==='number')return String(v).replace('.',',');return'"'+String(v).replace(/"/g,'""')+'"'}).join(';')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+cab+'\n'+corpo],{type:'text/csv;charset=utf-8'}));a.download=nome+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function Tbl(host,cfg){const st={sort:cfg.sort||null,f:{}};let cur=[];
+ host.innerHTML='<div class="tools"><span class="cnt"></span><button class="btn" type="button">Baixar CSV</button></div><div class="tw"><table><thead></thead><tbody></tbody></table></div>';
+ const th=host.querySelector('thead'),tb=host.querySelector('tbody'),cnt=host.querySelector('.cnt');
+ host.querySelector('.btn').onclick=()=>csvDown(cfg.csv,cfg.cols,cur);
+ const base=()=>cfg.rows();
+ function opts(c,rows){if(c.bins)return c.bins.map((b,i)=>'<option value="'+i+'">'+esc(b[0])+'</option>').join('')+'<option value="nd">Sem dado</option>';
+  const vs=uniq(rows.map(r=>r[c.k])).filter(v=>v!=null).sort(ptSort);return vs.map(v=>'<option value="'+esc(v)+'">'+esc(c.opt?c.opt(v):v)+'</option>').join('')+(rows.some(r=>r[c.k]==null)?'<option value="nd">Sem dado</option>':'')}
+ function head(){const rows=base();
+  th.innerHTML='<tr>'+cfg.cols.map(c=>'<th class="'+(c.num?'n':'')+'" data-k="'+c.k+'">'+esc(c.label)+(c.help?Q(c.help):'')+(st.sort&&st.sort[0]===c.k?(st.sort[1]>0?' ▲':' ▼'):'')+'</th>').join('')+'</tr><tr class="fl">'+cfg.cols.map(c=>'<th>'+((c.cat||c.bins)?'<select data-k="'+c.k+'"><option value="">Todos</option>'+opts(c,rows)+'</select>':'')+'</th>').join('')+'</tr>';
+  th.querySelectorAll('tr:first-child th').forEach(h=>h.onclick=e=>{if(e.target.closest('.q'))return;const k=h.dataset.k;st.sort=(st.sort&&st.sort[0]===k)?[k,-st.sort[1]]:[k,1];head();draw()});
+  th.querySelectorAll('select').forEach(s=>{s.value=st.f[s.dataset.k]||'';s.onchange=()=>{st.f[s.dataset.k]=s.value;draw()}})}
+ function pass(c,r,val){const v=r[c.k];if(val==='nd')return v==null;if(c.bins){const b=c.bins[+val];return v!=null&&v>=b[1]&&v<b[2]}return String(v)===val}
+ function draw(){let rows=base();const tot=rows.length;
+  cfg.cols.forEach(c=>{const val=st.f[c.k];if(val)rows=rows.filter(r=>pass(c,r,val))});
+  if(st.sort){const[k,d]=st.sort;rows=rows.slice().sort((a,b)=>{const x=a[k],y=b[k];if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return-1;return(typeof x==='number'?x-y:ptSort(x,y))*d})}
+  cur=rows;cnt.textContent=rows.length===tot?tot+' linhas':rows.length+' de '+tot+' linhas';
+  tb.innerHTML=rows.map((r,i)=>'<tr data-i="'+i+'">'+cfg.cols.map(c=>{const v=r[c.k];const t=c.fmt?c.fmt(v,r):(v==null?'<span class="nd">–</span>':esc(v));return'<td class="'+(c.num?'n':'')+'">'+t+'</td>'}).join('')+'</tr>').join('')||'<tr><td colspan="'+cfg.cols.length+'" class="vazio">Nenhuma linha com esses filtros.</td></tr>';
+  if(cfg.expand)tb.querySelectorAll('tr[data-i]').forEach(tr=>{tr.style.cursor='pointer';tr.onclick=()=>{const n=tr.nextElementSibling;if(n&&n.classList.contains('det')){n.remove();return}const d=document.createElement('tr');d.className='det';d.innerHTML='<td colspan="'+cfg.cols.length+'">'+cfg.expand(cur[+tr.dataset.i])+'</td>';tr.after(d)}})}
+ return{refresh(){st.f={};head();draw()}}}
+
+function cards(a){return'<div class="cards">'+a.map(c=>'<div class="card"><div class="l">'+esc(c[0])+(c[3]?Q(c[3]):'')+'</div><div class="v">'+c[1]+'</div>'+(c[2]?'<div class="s">'+c[2]+'</div>':'')+'</div>').join('')+'</div>'}
+function hbars(items,o){o=o||{};const mx=o.max||Math.max(1,...items.map(i=>i.v||0));
+ return items.map(i=>'<div class="hb"><div>'+esc(i.l)+'</div><div class="t"><div class="f" style="width:'+Math.max(0,(i.v||0)/mx*100)+'%;background:'+(i.c||'var(--azul)')+'"></div></div><div class="v">'+(i.t!=null?i.t:fN(i.v))+'</div></div>').join('')||'<div class="vazio">Sem dados no filtro.</div>'}
+const pan=(t,h,body)=>'<div class="pan"><h3>'+esc(t)+(h?Q(h):'')+'</h3>'+body+'</div>';
+const B=(...a)=>a.map(x=>[x[0],x[1],x[2]]);
+
+const rankTag=f=>f==null||f===''?'<span class="nd">–</span>':'<span class="tag '+(f>=4?'ok':f>=3?'mid':'bad')+'">'+esc(f)+'</span>';
+const nomeMes=m=>m?m.nome:'–';
+
+/* barras empilhadas por ano */
+function stackAnos(anos,cats,get,fmtTot){const W=620,Ht=230,n=anos.length,gap=10,bw=(W-50-gap*(n-1))/n;
+ const tots=anos.map(a=>sum(cats.map(c=>get(a,c.k)||0)));const mx=Math.max(1,...tots);
+ let svg='<svg viewBox="0 0 '+W+' '+(Ht+34)+'" width="100%" role="img">';
+ anos.forEach((a,i)=>{let y=Ht;const x=40+i*(bw+gap);cats.forEach(c=>{const v=get(a,c.k)||0,h=v/mx*(Ht-24);y-=h;svg+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+h+'" fill="'+c.c+'"><title>'+esc(a+' · '+c.l+': '+fN(v))+'</title></rect>'});
+  svg+='<text x="'+(x+bw/2)+'" y="'+(y-5)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#121E63">'+(fmtTot?fmtTot(tots[i]):fN(tots[i]))+'</text><text x="'+(x+bw/2)+'" y="'+(Ht+18)+'" text-anchor="middle" font-size="11.5" fill="#5a5f73">'+a+'</text>'});
+ return svg+'</svg><div class="leg">'+cats.map(c=>'<span><i style="background:'+c.c+'"></i>'+esc(c.l)+'</span>').join('')+'</div>'}
+
+/* ---------- barra de filtros ---------- */
+const bar=document.getElementById('bar');
+function mkBar(){bar.innerHTML='<span class="lbl">Filtros</span>'+Q('filtros');
+ bar.insertAdjacentHTML('beforeend','<label class="ms"><button type="button" style="cursor:default">Ano: <select id="f-ano" style="border:0;font-weight:700;color:var(--azul)">'+ANOS.slice().reverse().map(a=>'<option value="'+a+'"'+(a===ANO?' selected':'')+'>'+a+'</option>').join('')+'</select></button></label>'+Q('ano'));
+ document.getElementById('f-ano').onchange=e=>{ANO=+e.target.value;upd()};
+ const mk=(label,sel,options,extra,ajuda)=>{Multi(bar,Object.assign({label,sel,options,change:upd},extra||{}));if(ajuda)bar.insertAdjacentHTML('beforeend',Q(ajuda))};
+ mk('Território',G.ter,()=>uniq(MUN.map(m=>m.terr)).sort(ptSort).map(v=>({v,label:v})),null,'terr');
+ mk('Município',G.mun,()=>MUN.slice().sort((a,b)=>ptSort(a.nome,b.nome)).map(m=>({v:m.cod,label:m.nome})),{num:true,search:true});
+ mk('Instituição',G.ies,()=>IES.slice().sort((a,b)=>ptSort(a.label,b.label)).map(i=>({v:i.id,label:i.label})),{search:true});
+ mk('Formação',G.form,()=>FORMS.map(v=>({v,label:v})),null,'formacao');
+ mk('Modalidade do Sistema',G.mods,()=>uniq(CUR.map(c=>c.modsis)).sort(ptSort).map(v=>({v,label:v})),null,'modsis');
+ mk('Curso',G.cl,()=>uniq(CUR.map(c=>c.cl)).sort(ptSort).map(v=>({v,label:v})),{search:true},'cl');
+ mk('Rede',G.rede,()=>['Pública','Privada'].map(v=>({v,label:v})),null,'rede');
+ mk('Presencial ou EaD',G.mode,()=>['Presencial','EaD'].map(v=>({v,label:v})),null,'mode');
+ bar.insertAdjacentHTML('beforeend','<button class="btn lim" type="button" id="limpar">Limpar filtros</button><span class="resumo" id="resumo"></span>');
+ document.getElementById('limpar').onclick=()=>{Object.values(G).forEach(s=>s.clear());ANO=ANO0;bar.innerHTML='';mkBar();upd()}}
+
+const TABS=[];let atual=null;
+function tab(id,label,o){TABS.push(Object.assign({id,label},o))}
+function ativar(id){atual=id;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));
+ document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='t-'+id));const t=TABS.find(x=>x.id===id);if(t&&!t.ok){t.init();t.ok=true}if(t)t.upd()}
+function upd(){const a=agg(rowsAno());document.getElementById('resumo').textContent=ANO+' · '+fN(a.ies.size)+' instituições, '+fN(a.mt)+' matrículas no filtro';const t=TABS.find(x=>x.id===atual);if(t)t.upd()}
+
+/* ===== Panorama ===== */
+tab('pan','Panorama',{init(){document.getElementById('t-pan').innerHTML='<div id="p-cards"></div><h2>Evolução</h2><div class="grid2" id="p-g1"></div><h2>Quem oferece e onde</h2><div class="grid2" id="p-g2"></div><div class="grid2" id="p-g3" style="margin-top:14px"></div>'},
+upd(){const rs=rowsAno(),a=agg(rs);const pe=pctF(a.igE,a.ig);
+ document.getElementById('p-cards').innerHTML=cards([
+  ['Instituições',fN(a.ies.size),'com curso do recorte na Bahia','c_inst'],
+  ['Cursos presenciais',fN(a.curP.size),a.vg?fN(a.vg)+' vagas oferecidas':'','c_pres'],
+  ['Cursos EaD com polo na Bahia',fN(a.curE.size),fN(a.polos.size)+' polos em '+fN(uniq([...a.polos].map(p=>p.split('|')[2])).length)+' municípios','c_ead'],
+  ['Ingressantes',fN(a.ig),fN(a.igP)+' presencial · '+fN(a.igE)+' EaD'+(pe!=null?' ('+fP(pe,0)+')':''),'c_ingr'],
+  ['Matrículas',fN(a.mt),'em '+fN(a.mun.size)+' municípios','c_matr'],
+  ['Formados no ano',fN(a.cc),'concluintes do Censo','c_conc'],
+  ['Mulheres entre os formados',fP(pctF(a.ccf,a.cc),0),fN(a.ccf)+' de '+fN(a.cc),'c_fem']]);
+ const todos=rowsAll();const por={};todos.forEach(r=>{const o=por[r.a]=por[r.a]||{P:0,E:0};if(r.e)o.E+=r.ig||0;else o.P+=r.ig||0});
+ document.getElementById('p-g1').innerHTML=pan('Ingressantes por ano: presencial e EaD','serie',stackAnos(ANOS,[{k:'P',l:'Presencial',c:'var(--c1)'},{k:'E',l:'EaD (polos na Bahia)',c:'var(--c4)'}],(an,k)=>(por[an]||{})[k]))+
+  pan('Matrículas por formação, '+ANO,'form_g',hbars(FORMS.map(f=>({l:f,v:sum(rs.filter(r=>r.c.formacao===f).map(r=>r.mt)),c:FCOR[f]})).map(x=>Object.assign(x,{t:fN(x.v)}))));
+ const modsisL=uniq(rs.map(r=>r.c.modsis)).map(m=>({l:m,v:sum(rs.filter(r=>r.c.modsis===m).map(r=>r.mt))})).sort((x,y)=>y.v-x.v).map(x=>Object.assign(x,{t:fN(x.v)}));
+ const redeL=['Pública','Privada'].map(g=>({l:g,v:sum(rs.filter(r=>r.c.rede===g).map(r=>r.mt)),c:g==='Pública'?'var(--c1)':'var(--c4)'}));const catL=uniq(rs.map(r=>r.c.cat)).map(c=>({l:c,v:sum(rs.filter(r=>r.c.cat===c).map(r=>r.mt)),c:'var(--c2)'})).sort((x,y)=>y.v-x.v);
+ document.getElementById('p-g2').innerHTML=pan('Matrículas por modalidade do Sistema, '+ANO,'mod_g',hbars(modsisL))+pan('Matrículas por rede e categoria, '+ANO,'rede_g',hbars(redeL.concat(catL).map(x=>Object.assign(x,{t:fN(x.v)}))));
+ const pi={};rs.forEach(r=>{pi[r.c.ies.id]=(pi[r.c.ies.id]||0)+(r.mt||0)});const ti=Object.entries(pi).sort((x,y)=>y[1]-x[1]).slice(0,10).map(([id,v])=>({l:iesById[id].label,v,t:fN(v)}));
+ const pm={};rs.forEach(r=>{if(r.m)pm[r.m.cod]=(pm[r.m.cod]||0)+(r.mt||0)});const tm=Object.entries(pm).sort((x,y)=>y[1]-x[1]).slice(0,10).map(([c,v])=>({l:mByCod[c].nome,v,t:fN(v)}));
+ document.getElementById('p-g3').innerHTML=pan('Dez maiores instituições, '+ANO,'top_i',hbars(ti))+pan('Dez municípios com mais matrículas, '+ANO,'top_m',hbars(tm,{}))}});
+
+/* ===== Território ===== */
+const MAP=D.mapa;
+const SEQ=['#dfe4f8','#a7b3e6','#6f81cf','#3a4ea8','#121E63'],CINZA='#cfd3df';
+const escolha=(a,n)=>n===a.length?a:n===4?[a[0],a[1],a[3],a[4]]:n===3?[a[0],a[2],a[4]]:a;
+function ind(id,l,get,bins,fmt,nulo,foco,ajuda){const cores=escolha(SEQ,bins.length);
+ return{id,l,num:true,get,bins,fmt,nulo,foco,ajuda,classes:bins.map((b,i)=>({l:b[0],c:cores[i]})),cls:s=>{const v=get(s);if(v==null)return-1;return bins.findIndex(b=>v>=b[1]&&v<b[2])}}}
+const IND=[
+ ind('ig','Ingressantes',s=>s.ig,B(['até 50',0,51],['51 a 200',51,201],['201 a 500',201,501],['mais de 500',501,1e9]),v=>fN(v),'sem oferta no filtro',0,'<p>Estudantes que entraram nos cursos do município no ano, presencial no município do curso e EaD no município do polo.</p>'),
+ ind('mt','Matrículas',s=>s.mt,B(['até 100',0,101],['101 a 500',101,501],['501 a 2.000',501,2001],['mais de 2.000',2001,1e9]),v=>fN(v),'sem oferta no filtro',0,'<p>Estudantes matriculados nos cursos do município no ano.</p>'),
+ ind('cc','Formados',s=>s.cc,B(['até 20',0,21],['21 a 100',21,101],['101 a 300',101,301],['mais de 300',301,1e9]),v=>fN(v),'sem oferta no filtro',0,'<p>Concluintes do ano nos cursos do município.</p>'),
+ ind('ies','Instituições',s=>s.ies.size,B(['1',1,2],['2 a 3',2,4],['4 a 10',4,11],['mais de 10',11,1e9]),v=>fN(v),'sem oferta no filtro',0,'<p>Instituições com curso ou polo do recorte e matrícula no município.</p>'),
+ ind('cur','Cursos presenciais',s=>s.curP.size,B(['nenhum',0,1],['1 a 3',1,4],['4 a 10',4,11],['mais de 10',11,1e9]),v=>fN(v),'sem oferta no filtro',0,'<p>Cursos presenciais com matrícula no município. Cinza: não há oferta do recorte; a faixa "nenhum" indica só EaD.</p>'),
+ ind('pol','Polos de cursos EaD',s=>s.polos.size,B(['nenhum',0,1],['1 a 5',1,6],['6 a 20',6,21],['mais de 20',21,1e9]),v=>fN(v),'sem oferta no filtro',0,'<p>Pares curso × município de cursos a distância com matrícula. Um município com muitos polos recebe muitos cursos, de poucas ou muitas instituições.</p>'),
+ ind('pe','% dos ingressantes por EaD',s=>s.ig>0?s.igE/s.ig*100:null,B(['0%',0,0.0001],['até 50%',0.0001,50],['50% a menos de 100%',50,99.9999],['100%',99.9999,100.0001]),v=>fP(v,0),'sem ingressantes no filtro',3,'<p>Parte dos ingressantes do município que entrou por curso a distância. Em 100%, o município só recebe ingressantes por polos de EaD.</p>')
+];
+IND.forEach(i=>{H['ind_'+i.id]=[i.l,i.ajuda+'<p><b>Como ler o mapa</b></p>'+H.mapa[1]]});
+let mpI=IND[0],mpSel=null,mpIso=null,mpVB=null,mpTT,MST={};
+const terrIdx={};const TERR_LIST=uniq(MUN.map(m=>m.terr)).sort(ptSort);TERR_LIST.forEach((t,i)=>terrIdx[t]=i);
+function statsMun(){const by={};rowsAno().forEach(r=>{if(r.m)(by[r.m.cod]=by[r.m.cod]||[]).push(r)});MST={};Object.keys(by).forEach(c=>{MST[c]=agg(by[c])})}
+tab('map','Território',{init(){const el=document.getElementById('t-map');
+ el.innerHTML='<div class="tools"><label style="font-size:12px;font-weight:700;color:var(--azul);text-transform:uppercase">Colorir por</label><select id="mp-s">'+IND.map(i=>'<option value="'+i.id+'">'+i.l+'</option>').join('')+'</select><span id="mp-q"></span></div><div id="mp-lei" style="font-size:14px;color:var(--azul);font-weight:600;margin:4px 0 10px"></div>'+
+ '<div class="mapa-grid"><div class="pan mp-box"><div class="mp-zoom"><button type="button" class="btn" data-z="1.5" aria-label="Aproximar">+</button><button type="button" class="btn" data-z="0.67" aria-label="Afastar">−</button><button type="button" class="btn" data-z="0" aria-label="Ver o estado todo">⟲</button></div><svg id="mp" viewBox="'+MAP.vb.join(' ')+'" role="img" aria-label="Mapa dos municípios da Bahia">'+MUN.map(m=>'<path d="'+(MAP.paths[m.cod]||'')+'" data-c="'+m.cod+'" data-t="'+terrIdx[m.terr]+'"/>').join('')+'</svg><div id="mp-tt" class="mp-tt"></div></div>'+
+ '<div><div class="pan"><h3>Legenda<span id="mp-lq"></span></h3><div id="mp-leg"></div></div><div class="pan" style="margin-top:12px" id="mp-info"></div><div class="pan" style="margin-top:12px" id="mp-rk"></div></div></div><h2>Resumo por território de identidade'+Q('terr_t')+'</h2><div id="mp-terr"></div><h2>Municípios com oferta só a distância'+Q('solead')+'</h2><div id="mp-solead"></div>';
+ document.getElementById('mp-q').innerHTML=Q('ind_'+mpI.id);
+ const svg=document.getElementById('mp');mpTT=document.getElementById('mp-tt');mpVB=MAP.vb.slice();
+ document.getElementById('mp-s').onchange=e=>{mpI=IND.find(i=>i.id===e.target.value);mpIso=null;document.getElementById('mp-q').innerHTML=Q('ind_'+mpI.id);this.upd()};
+ const setVB=()=>svg.setAttribute('viewBox',mpVB.map(x=>Math.round(x*10)/10).join(' '));
+ const zoom=(f,cx,cy)=>{if(!f){mpVB=MAP.vb.slice();setVB();return}const w=Math.max(60,Math.min(MAP.vb[2],mpVB[2]/f)),h=w*MAP.vb[3]/MAP.vb[2];cx=cx==null?mpVB[0]+mpVB[2]/2:cx;cy=cy==null?mpVB[1]+mpVB[3]/2:cy;
+  mpVB=[cx-(cx-mpVB[0])*w/mpVB[2],cy-(cy-mpVB[1])*h/mpVB[3],w,h];setVB()};
+ el.querySelectorAll('.mp-zoom button').forEach(b=>b.onclick=()=>zoom(+b.dataset.z));
+ const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+ svg.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const p=pt(e);zoom(e.deltaY<0?1.25:0.8,p.x,p.y)},{passive:false});
+ svg.addEventListener('dblclick',e=>{const p=pt(e);zoom(1.8,p.x,p.y)});
+ let drag=null,moved=false;
+ svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,vb:mpVB.slice()};moved=false});
+ svg.addEventListener('pointermove',e=>{if(drag&&e.buttons){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(moved){if(!svg.hasPointerCapture(e.pointerId))svg.setPointerCapture(e.pointerId);const r=svg.getBoundingClientRect();mpVB=[drag.vb[0]-dx*drag.vb[2]/r.width,drag.vb[1]-dy*drag.vb[3]/r.height,drag.vb[2],drag.vb[3]];setVB();mpTT.style.display='none';return}}
+  const t=e.target.closest('path');if(!t){mpTT.style.display='none';svg.querySelectorAll('.hv').forEach(x=>x.classList.remove('hv'));return}
+  const m=mByCod[t.dataset.c],s=MST[m.cod];const ci=s?mpI.cls(s):-1;const r=svg.parentNode.getBoundingClientRect();
+  mpTT.innerHTML='<b>'+esc(m.nome)+'</b><br>'+esc(m.terr)+'<br>'+esc(mpI.l)+': <b>'+(ci<0?esc(mpI.nulo):esc(mpI.fmt(mpI.get(s))))+'</b>'+(s?'<br>Matrículas: '+fN(s.mt)+' · ingressantes: '+fN(s.ig):'');
+  mpTT.style.display='block';mpTT.style.left=Math.min(e.clientX-r.left+14,r.width-250)+'px';mpTT.style.top=(e.clientY-r.top+14)+'px';
+  const ti=t.dataset.t;svg.querySelectorAll('.hv').forEach(x=>x.classList.remove('hv'));svg.querySelectorAll('path[data-t="'+ti+'"]').forEach(x=>x.classList.add('hv'));t.classList.add('hv2')});
+ svg.addEventListener('pointerup',()=>{drag=null});
+ svg.addEventListener('pointerleave',()=>{mpTT.style.display='none';svg.querySelectorAll('.hv,.hv2').forEach(x=>x.classList.remove('hv','hv2'))});
+ svg.addEventListener('pointerout',e=>{const t=e.target.closest('path');if(t)t.classList.remove('hv2')});
+ svg.addEventListener('click',e=>{if(moved){moved=false;return}const el2=document.elementFromPoint(e.clientX,e.clientY),t=(el2&&el2.closest&&el2.closest('#mp path'))||e.target.closest('path');mpSel=t?Number(t.dataset.c):null;this.upd()})},
+upd(){statsMun();const I=mpI,svg=document.getElementById('mp');document.getElementById('mp-s').value=I.id;
+ const dentro=new Set(MUN.filter(m=>ok(G.ter,m.terr)&&ok(G.mun,m.cod)).map(m=>m.cod));
+ const cont=I.classes.map(()=>0);let nulo=0;
+ svg.querySelectorAll('path').forEach(p=>{const c=Number(p.dataset.c),s=MST[c],ci=s?I.cls(s):-1,d=dentro.has(c);
+  if(d){if(ci<0)nulo++;else cont[ci]++}
+  const iso=mpIso==null||(mpIso==='nulo'?ci<0:ci===mpIso);
+  p.setAttribute('fill',!d?'#eceef5':(ci<0?CINZA:I.classes[ci].c));p.setAttribute('opacity',!d?'.55':(iso?'1':'.18'));p.classList.toggle('sel',mpSel===c)});
+ if(mpSel){const s=svg.querySelector('path[data-c="'+mpSel+'"]');if(s)svg.appendChild(s)}
+ const tot=dentro.size,f=I.classes[I.foco];
+ const comOf=[...dentro].filter(c=>MST[c]&&MST[c].mt>0).length;
+ document.getElementById('mp-lei').textContent=comOf+' de '+tot+' municípios têm matrículas do recorte em '+ANO+' ('+fN(tot?comOf/tot*100:0)+'%) · '+I.l;
+ document.getElementById('mp-leg').innerHTML=I.classes.map((c,i)=>'<div class="lg'+(mpIso===i?' on':'')+'" data-i="'+i+'"><i style="background:'+c.c+'"></i><span>'+esc(c.l)+'</span><b>'+cont[i]+'</b></div>').join('')+
+  '<div class="lg'+(mpIso==='nulo'?' on':'')+'" data-i="nulo"><i style="background:'+CINZA+'"></i><span>'+esc(I.nulo)+'</span><b>'+nulo+'</b></div><div class="lg off"><i style="background:#eceef5"></i><span>fora dos filtros de território</span><b>'+(MUN.length-tot)+'</b></div>';
+ document.querySelectorAll('#mp-leg .lg[data-i]').forEach(d=>d.onclick=()=>{const v=d.dataset.i==='nulo'?'nulo':+d.dataset.i;mpIso=mpIso===v?null:v;this.upd()});
+ const m=mpSel?mByCod[mpSel]:null,s=m?MST[m.cod]:null,info=document.getElementById('mp-info');
+ const kv=(a,b)=>'<div class="hb" style="grid-template-columns:1fr auto"><span>'+a+'</span><b>'+b+'</b></div>';
+ info.innerHTML=m?'<h3>'+esc(m.nome)+'</h3><div style="font-size:12.5px;color:var(--mut);margin-bottom:6px">'+esc(m.terr)+' · '+ANO+'</div>'+(s&&s.n?kv('Ingressantes',fN(s.ig)+' ('+fN(s.igP)+' presencial, '+fN(s.igE)+' EaD)')+kv('Matrículas',fN(s.mt))+kv('Formados',fN(s.cc))+kv('Instituições',fN(s.ies.size))+kv('Cursos presenciais',fN(s.curP.size))+kv('Polos de cursos EaD',fN(s.polos.size))+'<div style="font-size:12px;color:var(--mut);margin-top:6px">'+esc(lim([...s.ies].map(i=>iesById[i].label),4).join('; '))+(s.ies.size>4?' e outras':'')+'</div>':'<div style="color:var(--mut);font-size:13px">Sem oferta do recorte neste município, no ano e filtros escolhidos.</div>'):
+  '<h3>Município</h3><div style="color:var(--mut);font-size:13px">Clique em um município do mapa para ver o resumo.</div>';
+ const rk=document.getElementById('mp-rk'),l=[...dentro].filter(c=>MST[c]&&I.get(MST[c])!=null).sort((a,b)=>I.get(MST[b])-I.get(MST[a])).slice(0,8);
+ rk.innerHTML='<h3>Maiores valores, no filtro</h3>'+(l.map(c=>'<div class="hb rk" data-c="'+c+'" style="grid-template-columns:1fr auto"><span>'+esc(mByCod[c].nome)+'</span><b>'+esc(I.fmt(I.get(MST[c])))+'</b></div>').join('')||'<div class="vazio">Sem dados no filtro.</div>');
+ rk.querySelectorAll('.rk').forEach(d=>d.onclick=()=>{mpSel=+d.dataset.c;this.upd()});
+ const rt={};[...dentro].forEach(c=>{const s2=MST[c];if(!s2)return;const t=mByCod[c].terr;(rt[t]=rt[t]||[]).push(s2)});
+ const linhas=TERR_LIST.filter(t=>rt[t]).map(t=>{const a=agg([]);rt[t].forEach(x=>{a.ig+=x.ig;a.igE+=x.igE;a.mt+=x.mt;a.cc+=x.cc;x.ies.forEach(i=>a.ies.add(i));a.polos=new Set([...a.polos,...x.polos]);x.curP.forEach(k=>a.curP.add(k))});return{t,mun:rt[t].filter(x=>x.mt>0).length,tot:MUN.filter(m=>m.terr===t&&dentro.has(m.cod)).length,ig:a.ig,pe:pctF(a.igE,a.ig),mt:a.mt,cc:a.cc,ies:a.ies.size,curP:a.curP.size}}).filter(x=>x.mt>0||x.tot>0);
+ const tt=document.getElementById('mp-terr');if(!tt._t){tt._t=Tbl(tt,{cols:[{k:'t',label:'Território de identidade'},{k:'mun',label:'Municípios com matrícula',num:true,fmt:(v,r)=>fN(v)+' de '+fN(r.tot)},{k:'ies',label:'Instituições',num:true,fmt:v=>fN(v)},{k:'curP',label:'Cursos presenciais',num:true,fmt:v=>fN(v)},{k:'ig',label:'Ingressantes',num:true,fmt:v=>fN(v)},{k:'pe',label:'% por EaD',num:true,fmt:v=>fP(v,0)},{k:'mt',label:'Matrículas',num:true,fmt:v=>fN(v)},{k:'cc',label:'Formados',num:true,fmt:v=>fN(v)}],rows:()=>tt._rows,csv:'ensino_territorios',sort:['mt',-1]})}
+ tt._rows=linhas;tt._t.refresh();
+ const sol=[...dentro].filter(c=>MST[c]&&MST[c].mt>0&&MST[c].curP.size===0&&MST[c].polos.size>0).map(c=>({m:mByCod[c].nome,t:mByCod[c].terr,mt:MST[c].mt,ig:MST[c].ig,po:MST[c].polos.size,ies:MST[c].ies.size}));
+ const ts=document.getElementById('mp-solead');if(!ts._t){ts._t=Tbl(ts,{cols:[{k:'m',label:'Município'},{k:'t',label:'Território',cat:true},{k:'ies',label:'Instituições',num:true},{k:'po',label:'Polos',num:true},{k:'ig',label:'Ingressantes',num:true,fmt:v=>fN(v)},{k:'mt',label:'Matrículas',num:true,fmt:v=>fN(v)}],rows:()=>ts._rows,csv:'ensino_municipios_so_ead',sort:['mt',-1]})}
+ ts._rows=sol;ts._t.refresh()}});
+
+/* ===== Instituições ===== */
+tab('ins','Instituições',{init(){document.getElementById('t-ins').innerHTML='<h2>Instituições com curso do recorte na Bahia'+Q('inst')+'</h2><div id="i-t"></div>'},
+upd(){const by={};rowsAno().forEach(r=>{(by[r.c.ies.id]=by[r.c.ies.id]||[]).push(r)});
+ const igcs=id=>IGC[id];const docs={};DOC.filter(d=>d.a===ANO).forEach(d=>docs[d.ies.id]=d);
+ const rows=Object.entries(by).map(([id,rs])=>{const a=agg(rs),i=iesById[id];return{id,nome:i.label,sede:i.munSede?i.munSede+' ('+i.uf+')':i.uf,cat:i.cat,rede:rs[0].c.rede,cp:a.curP.size,ce:a.curE.size,mun:a.mun.size,ig:a.ig,mt:a.mt,cc:a.cc,igc:igcs(id)?igcs(id).faixa:null,doc:i.uf==='BA'&&docs[id]?docs[id].doc:null,rs}}).filter(x=>x.mt>0||x.ig>0);
+ const host=document.getElementById('i-t');if(!host._t){host._t=Tbl(host,{cols:[{k:'nome',label:'Instituição'},{k:'sede',label:'Sede'},{k:'rede',label:'Rede',cat:true},{k:'cat',label:'Categoria',cat:true},{k:'cp',label:'Cursos presenciais',num:true,fmt:v=>fN(v)},{k:'ce',label:'Cursos EaD',num:true,fmt:v=>fN(v)},{k:'mun',label:'Municípios',num:true,fmt:v=>fN(v)},{k:'ig',label:'Ingressantes',num:true,fmt:v=>fN(v)},{k:'mt',label:'Matrículas',num:true,fmt:v=>fN(v)},{k:'cc',label:'Formados',num:true,fmt:v=>fN(v)},{k:'doc',label:'Docentes (instituição toda)',num:true,fmt:v=>v==null?'<span class="nd">–</span>':fN(v),help:'doc'},{k:'igc',label:'IGC 2023',fmt:v=>rankTag(v),cat:true,help:'igc'}],
+  rows:()=>host._rows,csv:'ensino_instituicoes_'+ANO,sort:['mt',-1],
+  expand:r=>{const cs={};r.rs.forEach(x=>{const k=x.c.key+'|'+x.e;(cs[k]=cs[k]||[]).push(x)});
+   return'<table><thead><tr><th>Curso</th><th>Formação</th><th>Modalidade</th><th class="n">Municípios</th><th class="n">Ingressantes</th><th class="n">Matrículas</th><th class="n">Formados</th><th>CPC 2023</th></tr></thead><tbody>'+Object.values(cs).sort((x,y)=>sum(y.map(z=>z.mt))-sum(x.map(z=>z.mt))).map(x=>{const c=x[0].c,q=QUAL[c.key];return'<tr><td>'+esc(c.curso)+'</td><td>'+esc(c.formacao)+'</td><td>'+(x[0].e?'EaD':'Presencial')+'</td><td class="n">'+fN(uniq(x.map(z=>z.m&&z.m.cod)).length)+'</td><td class="n">'+fN(sum(x.map(z=>z.ig)))+'</td><td class="n">'+fN(sum(x.map(z=>z.mt)))+'</td><td class="n">'+fN(sum(x.map(z=>z.cc)))+'</td><td>'+(q?rankTag(q.faixa):'<span class="nd">–</span>')+'</td></tr>'}).join('')+'</tbody></table>'}})}
+ host._rows=rows;host._t.refresh()}});
+
+/* ===== Cursos ===== */
+tab('cur','Cursos',{init(){document.getElementById('t-cur').innerHTML='<h2>Cursos'+Q('curso')+'</h2><div id="c-t"></div>'},
+upd(){const by={};rowsAno().forEach(r=>{const k=r.c.key+'|'+r.e;(by[k]=by[k]||[]).push(r)});
+ const rows=Object.values(by).map(rs=>{const c=rs[0].c,a=agg(rs),q=QUAL[c.key];return{ies:c.ies.label,curso:c.curso,form:c.formacao,cl:c.cl,mod:c.modsis,titulo:c.titulo||'sem título no Catálogo',modo:rs[0].e?'EaD':'Presencial',rede:c.rede,mun:rs[0].e?a.polos.size:(rs[0].m?rs[0].m.nome:''),vg:rs[0].e?null:a.vg,ig:a.ig,mt:a.mt,cc:a.cc,faixa:q?q.faixa:null,enade:q?q.enade:null}}).filter(x=>x.mt>0||x.ig>0);
+ const host=document.getElementById('c-t');if(!host._t){host._t=Tbl(host,{cols:[{k:'ies',label:'Instituição'},{k:'curso',label:'Curso'},{k:'form',label:'Formação',cat:true},{k:'cl',label:'Grupo ou título',cat:true},{k:'mod',label:'Modalidade do Sistema',cat:true},{k:'modo',label:'Modalidade',cat:true},{k:'rede',label:'Rede',cat:true},{k:'mun',label:'Município (EaD: nº de polos)',fmt:v=>typeof v==='number'?fN(v)+' polos':esc(v)},{k:'vg',label:'Vagas',num:true,fmt:v=>fN(v)},{k:'ig',label:'Ingressantes',num:true,fmt:v=>fN(v)},{k:'mt',label:'Matrículas',num:true,fmt:v=>fN(v)},{k:'cc',label:'Formados',num:true,fmt:v=>fN(v)},{k:'enade',label:'Enade (contínuo)',num:true,fmt:v=>fN(v,2),help:'cpc'},{k:'faixa',label:'CPC 2023',fmt:v=>rankTag(v),cat:true}],rows:()=>host._rows,csv:'ensino_cursos_'+ANO,sort:['mt',-1]})}
+ host._rows=rows;host._t.refresh()}});
+
+/* ===== Formados ===== */
+tab('for','Formados',{init(){document.getElementById('t-for').innerHTML='<h2>Formados por ano e formação'+Q('form_t')+'</h2><div class="grid2" id="f-g1"></div><h2>Perfil dos formados'+Q('perfil')+'</h2><div id="f-t1"></div><h2>Relação de conclusão (aproximação)'+Q('aprox')+'</h2><div id="f-t2"></div>'},
+upd(){const todos=rowsAll();const ig={},cc={};todos.forEach(r=>{cc[r.a+'|'+r.c.formacao]=(cc[r.a+'|'+r.c.formacao]||0)+(r.cc||0)});
+ document.getElementById('f-g1').innerHTML=pan('Formados por formação','form_t',stackAnos(ANOS,FORMS.map(f=>({k:f,l:f,c:FCOR[f]})),(a,k)=>cc[a+'|'+k]))+pan('Ingressantes por formação','c_ingr',stackAnos(ANOS,FORMS.map(f=>({k:f,l:f,c:FCOR[f]})),(a,k)=>sum(todos.filter(r=>r.a===a&&r.c.formacao===k).map(r=>r.ig))));
+ const linhas=ANOS.map(a=>{const x=agg(todos.filter(r=>r.a===a));return{ano:a,ig:x.ig,mt:x.mt,cc:x.cc,fem:pctF(x.ccf,x.cc),pp:pctF(x.cp+x.cpa,x.cc),igf:pctF(x.igf,x.ig)}});
+ const t1=document.getElementById('f-t1');if(!t1._t){t1._t=Tbl(t1,{cols:[{k:'ano',label:'Ano'},{k:'ig',label:'Ingressantes',num:true,fmt:v=>fN(v)},{k:'mt',label:'Matrículas',num:true,fmt:v=>fN(v)},{k:'cc',label:'Formados',num:true,fmt:v=>fN(v)},{k:'igf',label:'% de mulheres entre ingressantes',num:true,fmt:v=>fP(v,0)},{k:'fem',label:'% de mulheres entre formados',num:true,fmt:v=>fP(v,0)},{k:'pp',label:'% de pretos e pardos entre formados',num:true,fmt:v=>fP(v,0)}],rows:()=>t1._rows,csv:'ensino_perfil_formados',sort:['ano',1]})}
+ t1._rows=linhas;t1._t.refresh();
+ const gr={};todos.forEach(r=>{const k=r.c.formacao+'|'+r.c.cl;(gr[k]=gr[k]||[]).push(r)});
+ const ap=Object.entries(gr).map(([k,rs])=>{const ig5=sum(rs.filter(r=>r.a===ANO-5).map(r=>r.ig)),c=sum(rs.filter(r=>r.a===ANO).map(r=>r.cc));return{form:k.split('|')[0],cl:k.split('|')[1],ig5,cc:c,rel:ig5>=100?c/ig5*100:null}}).filter(x=>x.ig5>0||x.cc>0);
+ const t2=document.getElementById('f-t2');if(!t2._t){t2._t=Tbl(t2,{cols:[{k:'form',label:'Formação',cat:true},{k:'cl',label:'Grupo ou título'},{k:'ig5',label:'Ingressantes cinco anos antes',num:true,fmt:v=>fN(v)},{k:'cc',label:'Formados no ano',num:true,fmt:v=>fN(v)},{k:'rel',label:'Relação aproximada',num:true,fmt:v=>fP(v,0)}],rows:()=>t2._rows,csv:'ensino_relacao_conclusao',sort:['ig5',-1]})}
+ t2._rows=ap;t2._t.refresh()}});
+
+/* ===== Docentes e qualidade ===== */
+tab('doc','Docentes e qualidade',{init(){document.getElementById('t-doc').innerHTML='<h2>Docentes das instituições com sede na Bahia'+Q('doc')+'</h2><div class="alert-nota">Total da instituição, em todos os cursos. O INEP não publica docentes por curso.</div><div id="d-t1"></div><h2>Qualidade dos cursos avaliados (CPC 2023)'+Q('cpc')+'</h2><div id="d-t2"></div><h2>IGC das instituições'+Q('igc')+'</h2><div id="d-t3"></div>'},
+upd(){const ids=new Set(rowsAno().map(r=>r.c.ies.id));
+ const r1=DOC.filter(d=>d.a===ANO&&ids.has(d.ies.id)&&d.ies.uf==='BA'&&d.doc>0).map(d=>({nome:d.ies.label,mun:d.ies.munSede,cat:d.ies.cat,doc:d.doc,dou:pctF(d.dou,d.doc),mes:pctF(d.mes,d.doc),pos:pctF(d.dou+d.mes,d.doc),int:pctF(d.int,d.doc),hor:pctF(d.hor,d.doc)}));
+ const t1=document.getElementById('d-t1');if(!t1._t){t1._t=Tbl(t1,{cols:[{k:'nome',label:'Instituição'},{k:'mun',label:'Município da sede'},{k:'cat',label:'Categoria',cat:true},{k:'doc',label:'Docentes em exercício',num:true,fmt:v=>fN(v)},{k:'dou',label:'% doutores',num:true,fmt:v=>fP(v,0)},{k:'mes',label:'% mestres',num:true,fmt:v=>fP(v,0)},{k:'pos',label:'% mestres ou doutores',num:true,fmt:v=>fP(v,0)},{k:'int',label:'% tempo integral',num:true,fmt:v=>fP(v,0)},{k:'hor',label:'% horistas',num:true,fmt:v=>fP(v,0)}],rows:()=>t1._rows,csv:'ensino_docentes_'+ANO,sort:['doc',-1]})}
+ t1._rows=r1;t1._t.refresh();
+ const keys=new Set(rowsAll().map(r=>r.c.key));
+ const r2=Object.entries(QUAL).filter(([k])=>keys.has(k)&&curByKey[k]).map(([k,q])=>{const c=curByKey[k];return{ies:c.ies.label,curso:c.curso,form:c.formacao,mun:q.mun,modo:c.rede,enade:q.enade,idd:q.idd,mes:q.mes==null?null:q.mes*100,dou:q.dou==null?null:q.dou*100,reg:q.reg==null?null:q.reg*100,cpc:q.cpc,faixa:q.faixa}});
+ const t2=document.getElementById('d-t2');if(!t2._t){t2._t=Tbl(t2,{cols:[{k:'ies',label:'Instituição'},{k:'curso',label:'Curso'},{k:'form',label:'Formação',cat:true},{k:'mun',label:'Município'},{k:'modo',label:'Rede',cat:true},{k:'enade',label:'Enade (contínuo)',num:true,fmt:v=>fN(v,2)},{k:'idd',label:'IDD (nota padronizada)',num:true,fmt:v=>fN(v,2)},{k:'mes',label:'% docentes mestres ou mais',num:true,fmt:v=>fP(v,0)},{k:'dou',label:'% docentes doutores',num:true,fmt:v=>fP(v,0)},{k:'reg',label:'% em regime integral ou parcial',num:true,fmt:v=>fP(v,0)},{k:'cpc',label:'CPC (contínuo)',num:true,fmt:v=>fN(v,2)},{k:'faixa',label:'CPC (faixa)',fmt:v=>rankTag(v),cat:true}],rows:()=>t2._rows,csv:'ensino_cpc_2023',sort:['cpc',-1]})}
+ t2._rows=r2;t2._t.refresh();
+ const r3=[...ids].filter(i=>IGC[i]).map(i=>({nome:iesById[i].label,rede:iesById[i].cat,ncur:IGC[i].ncur,igc:IGC[i].igc,faixa:IGC[i].faixa}));
+ const t3=document.getElementById('d-t3');if(!t3._t){t3._t=Tbl(t3,{cols:[{k:'nome',label:'Instituição'},{k:'rede',label:'Categoria',cat:true},{k:'ncur',label:'Cursos com CPC no triênio',num:true,fmt:v=>fN(v)},{k:'igc',label:'IGC (contínuo)',num:true,fmt:v=>fN(v,2)},{k:'faixa',label:'IGC (faixa)',fmt:v=>rankTag(v),cat:true}],rows:()=>t3._rows,csv:'ensino_igc_2023',sort:['igc',-1]})}
+ t3._rows=r3;t3._t.refresh()}});
+
+/* ===== Ficha da instituição ===== */
+let fichaSel=null;
+tab('fic','Ficha da instituição',{init(){const ids=uniq(R.map(r=>r.c.ies.id));document.getElementById('t-fic').innerHTML='<div class="tools noprint"><select id="fic-s"><option value="">Escolha a instituição</option>'+ids.map(i=>iesById[i]).sort((a,b)=>ptSort(a.label,b.label)).map(i=>'<option value="'+esc(i.id)+'">'+esc(i.label)+'</option>').join('')+'</select>'+Q('ficha')+'<button class="btn" type="button" id="fic-p">Imprimir ou salvar em PDF</button></div><div id="fic"></div>';
+ document.getElementById('fic-s').onchange=e=>{fichaSel=e.target.value||null;this.upd()};document.getElementById('fic-p').onclick=()=>window.print()},
+upd(){const s=document.getElementById('fic-s');if(G.ies.size===1&&fichaSel==null)fichaSel=[...G.ies][0];s.value=fichaSel||'';const el=document.getElementById('fic');
+ if(!fichaSel){el.innerHTML='<div class="vazio">Escolha uma instituição na lista acima.</div>';return}
+ const i=iesById[fichaSel],rs=R.filter(r=>r.c.ies.id===fichaSel);
+ const kv=a=>'<div class="kv">'+a.map(x=>'<div><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('')+'</div>';
+ const ra=rs.filter(r=>r.a===ANO),a=agg(ra),d=DOC.find(x=>x.a===ANO&&x.ies.id===fichaSel);
+ const anos=ANOS.map(an=>{const x=agg(rs.filter(r=>r.a===an));return'<tr><td>'+an+'</td><td class="n">'+fN(x.curP.size)+'</td><td class="n">'+fN(x.curE.size)+'</td><td class="n">'+fN(x.mun.size)+'</td><td class="n">'+fN(x.ig)+'</td><td class="n">'+fN(x.mt)+'</td><td class="n">'+fN(x.cc)+'</td></tr>'}).join('');
+ const cs={};ra.forEach(r=>{const k=r.c.key+'|'+r.e;(cs[k]=cs[k]||[]).push(r)});
+ const linhas=Object.values(cs).sort((x,y)=>sum(y.map(z=>z.mt))-sum(x.map(z=>z.mt))).map(x=>{const c=x[0].c,q=QUAL[c.key];return'<tr><td>'+esc(c.curso)+'</td><td>'+esc(c.formacao)+'</td><td>'+(x[0].e?'EaD':'Presencial')+'</td><td>'+esc(uniq(x.map(z=>z.m?z.m.nome:'')).slice(0,3).join(', ')+(uniq(x.map(z=>z.m&&z.m.cod)).length>3?' e mais '+(uniq(x.map(z=>z.m&&z.m.cod)).length-3):''))+'</td><td class="n">'+fN(sum(x.map(z=>z.ig)))+'</td><td class="n">'+fN(sum(x.map(z=>z.mt)))+'</td><td class="n">'+fN(sum(x.map(z=>z.cc)))+'</td><td>'+(q?rankTag(q.faixa):'<span class="nd">–</span>')+'</td></tr>'}).join('');
+ el.innerHTML='<div class="ficha"><h1>'+esc(i.nome)+(i.sigla&&norm(i.sigla)!==norm(i.nome)?' ('+esc(i.sigla)+')':'')+'</h1><div style="color:var(--mut);font-size:12.5px">Sede: '+esc(i.munSede?i.munSede+' ('+i.uf+')':i.uf)+(i.terrSede?' · território '+esc(i.terrSede):'')+' · '+esc(i.cat)+' · '+esc(i.org||'')+'</div>'+
+ '<h5>Panorama em '+ANO+'</h5>'+kv([['Cursos presenciais',fN(a.curP.size)],['Cursos EaD com polo na Bahia',fN(a.curE.size)],['Municípios com oferta',fN(a.mun.size)],['Ingressantes',fN(a.ig)],['Matrículas',fN(a.mt)],['Formados',fN(a.cc)],['Mulheres entre os formados',fP(pctF(a.ccf,a.cc),0)]])+
+ '<h5>Cursos em '+ANO+'</h5>'+(linhas?'<table><thead><tr><th>Curso</th><th>Formação</th><th>Modalidade</th><th>Municípios</th><th class="n">Ingressantes</th><th class="n">Matrículas</th><th class="n">Formados</th><th>CPC 2023</th></tr></thead><tbody>'+linhas+'</tbody></table>':'<p style="color:var(--mut)">Sem cursos do recorte neste ano.</p>')+
+ '<h5>Série de 2015 a 2024</h5><table><thead><tr><th>Ano</th><th class="n">Cursos presenciais</th><th class="n">Cursos EaD</th><th class="n">Municípios</th><th class="n">Ingressantes</th><th class="n">Matrículas</th><th class="n">Formados</th></tr></thead><tbody>'+anos+'</tbody></table>'+
+ '<h5>Corpo docente e qualidade</h5>'+(i.uf==='BA'&&d?kv([['Docentes em exercício (todos os cursos da instituição, '+ANO+')',fN(d.doc)],['% doutores',fP(pctF(d.dou,d.doc),0)],['% mestres',fP(pctF(d.mes,d.doc),0)],['% tempo integral',fP(pctF(d.int,d.doc),0)],['IGC 2023',IGC[fichaSel]?fN(IGC[fichaSel].igc,2)+' (faixa '+IGC[fichaSel].faixa+')':'–']]):'<p style="color:var(--mut)">Docentes: instituição com sede fora da Bahia; o Censo não separa os docentes que atuam na Bahia.'+(IGC[fichaSel]?' IGC 2023: '+fN(IGC[fichaSel].igc,2)+' (faixa '+IGC[fichaSel].faixa+').':'')+'</p>')+
+ '<p style="font-size:11.5px;color:var(--mut);margin-top:14px">Fontes: Censo da Educação Superior (INEP), CPC e IGC 2023 (INEP). Cursos com título no Catálogo do Confea (jun/2026). Um traço indica dado inexistente. Elaborado pelo Senge Bahia.</p></div>'}});
+
+/* ---------- partida ---------- */
+const tabsEl=document.getElementById('tabs');
+tabsEl.innerHTML=TABS.map(t=>'<button type="button" data-t="'+t.id+'">'+esc(t.label)+'</button>').join('');
+tabsEl.onclick=e=>{const b=e.target.closest('button');if(b)ativar(b.dataset.t)};
+{const d=D.meta.gerado_em.split('-');document.getElementById('atu').textContent='Fontes públicas: Censo da Educação Superior de '+ANOS[0]+' a '+ANO0+'. Atualizado em '+d[2]+'/'+d[1]+'/'+d[0]+'.'}
+mkBar();ativar('pan');
+</script>
+</body>
+</html>

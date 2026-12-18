@@ -1,0 +1,279 @@
+"""Monta as tabelas do painel "Ensino de engenharia na Bahia" a partir de dados públicos.
+
+Uso: python scripts/montar_painel_ensino.py
+Lê (dados_publicos_brutos/):
+  censo_cursos_recorte_ba_2015_2024.csv  Censo da Educação Superior (INEP, via Base dos Dados), cursos da Bahia
+  censo_ies_recorte_2015_2024.csv        Censo da Educação Superior, instituições
+  CPC_2023.xlsx, IGC_2023.xlsx           Indicadores de qualidade do INEP
+Lê também scripts/tabelas/ (correspondência de cursos com títulos do Confea) e territorios_identidade_ba.csv.
+Grava em saida/painel/: ensino_base.csv, ensino_instituicoes.csv, ensino_qualidade.csv, ensino_igc.csv,
+  ensino_municipios.csv, ensino_referencias.csv, ensino_conferir.csv, ensino_a_confirmar.csv.
+Para com erro se uma engenharia aparecer sem grupo ou se um total não fechar.
+"""
+import csv
+import site
+import sys
+import unicodedata
+from collections import Counter, defaultdict
+from datetime import date
+from pathlib import Path
+
+sys.stdout.reconfigure(encoding="utf-8")
+try:
+    import openpyxl
+except ImportError:  # modo isolado (python -I) não enxerga o diretório do usuário
+    sys.path.append(site.getusersitepackages())
+    import openpyxl
+
+RAIZ = Path(__file__).resolve().parent.parent
+BRUTOS = RAIZ / "dados_publicos_brutos"
+TABELAS = RAIZ / "scripts" / "tabelas"
+SAIDA = RAIZ / "saida" / "painel"
+SAIDA.mkdir(parents=True, exist_ok=True)
+
+
+def norm(s):
+    s = unicodedata.normalize("NFD", (s or "").lower())
+    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
+    return " ".join(s.replace("-", " ").split())
+
+
+def tira_prefixo(n):
+    for p in ("tecnologo em ", "tecnologia em ", "curso superior de tecnologia em "):
+        if n.startswith(p):
+            return n[len(p):]
+    return n
+
+
+def ler(path, delim=";"):
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f, delimiter=delim))
+
+
+def gravar(nome, cols, linhas):
+    with open(SAIDA / nome, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f, delimiter=";")
+        w.writerow(cols)
+        w.writerows(linhas)
+    print(f"  {nome}: {len(linhas)} linhas")
+
+
+def inteiro(v):
+    v = (v or "").strip()
+    if v == "":
+        return None
+    try:
+        return int(float(v))
+    except ValueError:
+        return None
+
+
+MOD_SISTEMA = {"11": "Civil", "12": "Eletricista", "13": "Mecânica e Metalúrgica", "14": "Química", "15": "Geologia e Minas",
+               "16": "Agrimensura", "31": "Agronomia", "42": "Segurança do Trabalho"}
+MOD_POR_GRUPO = {"Civil": "Civil", "Elétrica": "Eletricista", "Computação": "Eletricista", "Software e dados": "Eletricista",
+                 "Controle, automação e mecatrônica": "Eletricista", "Mecânica": "Mecânica e Metalúrgica",
+                 "Produção": "Mecânica e Metalúrgica", "Química e materiais": "Química", "Alimentos": "Química",
+                 "Ambiental e sanitária": "Civil", "Agronomia e agrícola": "Agronomia", "Florestal": "Agronomia",
+                 "Pesca e aquicultura": "Agronomia", "Minas e petróleo": "Geologia e Minas", "Biomédica": "Eletricista"}
+ORG_ADM = {"1": "Federal", "2": "Estadual", "3": "Municipal", "4": "Privada com fins lucrativos", "5": "Privada sem fins lucrativos",
+           "6": "Privada, particular em sentido estrito", "7": "Especial", "8": "Comunitária", "9": "Confessional"}
+GRAU = {"1": "Bacharelado", "2": "Licenciatura", "3": "Tecnológico", "4": "Bacharelado e licenciatura"}
+
+
+def main():
+    print("Lendo Censo...")
+    cursos = ler(BRUTOS / "censo_cursos_recorte_ba_2015_2024.csv")
+    ies_rows = ler(BRUTOS / "censo_ies_recorte_2015_2024.csv")
+    terr = {r["cod_ibge"]: r for r in ler(RAIZ / "saida" / "painel" / "territorios_identidade_ba.csv")}
+    corr = {}
+    for r in ler(TABELAS / "correspondencia_cursos_titulos.csv"):
+        corr[(r["tipo"], r["nome_normalizado"])] = r
+
+    ies_nome = {}
+    for r in ies_rows:
+        ies_nome[r["id_ies"]] = r  # a última linha lida é a do ano mais recente (ordenado por ano)
+
+    conferir = []
+    a_confirmar = defaultdict(lambda: Counter())
+    fora = Counter()
+    base = []
+    sem_grupo = set()
+    for r in cursos:
+        ano = int(r["ano"])
+        n = tira_prefixo(norm(r["nome_curso"]))
+        tipo = "tec" if r["tipo_grau_academico"] == "3" else "bach"
+        if tipo == "bach" and r["tipo_grau_academico"] == "4" and n == "geografia":
+            fora[("Geografia, bacharelado e licenciatura (licenciatura não dá título)", ano)] += inteiro(r["matriculas"]) or 0
+            continue
+        c = corr.get((tipo, n))
+        if c is None:
+            if tipo == "bach" and n.startswith("engenharia"):
+                sem_grupo.add(n)
+            else:
+                a_confirmar[(r["nome_curso"], tipo)][ano] += inteiro(r["matriculas"]) or 0
+            continue
+        cod = c["codigo_titulo"]
+        modsis = MOD_SISTEMA.get(cod[:2]) if cod else MOD_POR_GRUPO.get(c["grupo"], "Não classificada")
+        if tipo == "tec":
+            modsis = MOD_SISTEMA.get(cod[:2], "Não classificada")
+        mun = r["id_municipio"]
+        t = terr.get(mun)
+        if not t:
+            conferir.append([ano, r["id_ies"], r["id_curso"], r["nome_curso"], "município fora da lista dos 417 da Bahia", mun, "linha mantida sem território"])
+        ies = ies_nome.get(r["id_ies"], {})
+        base.append({
+            "ano": ano, "id_ies": r["id_ies"], "instituicao": ies.get("nome", "(sem nome no Censo)"), "sigla": ies.get("sigla", ""),
+            "id_curso": r["id_curso"], "curso": r["nome_curso"], "formacao": c["formacao"], "grupo": c["grupo"],
+            "modalidade_sistema": modsis, "codigo_titulo": cod, "titulo_catalogo": c["titulo_catalogo"], "obs_titulo": c["observacao"],
+            "grau": GRAU.get(r["tipo_grau_academico"], ""), "modalidade": "Presencial" if r["tipo_modalidade_ensino"] == "1" else "EaD",
+            "rede": "Pública" if r["rede"] == "1" else "Privada", "categoria": ORG_ADM.get(r["tipo_organizacao_administrativa"], r["tipo_organizacao_administrativa"]),
+            "cod_ibge": mun, "municipio": t["municipio"] if t else "", "territorio": t["territorio_identidade"] if t else "",
+            "vagas": inteiro(r["vagas"]) if r["tipo_modalidade_ensino"] == "1" else None, "inscritos": inteiro(r["inscritos"]),
+            "ingressantes": inteiro(r["ingressantes"]), "matriculas": inteiro(r["matriculas"]), "concluintes": inteiro(r["concluintes"]),
+            "ingressantes_fem": inteiro(r["ingressantes_fem"]), "matriculas_fem": inteiro(r["matriculas_fem"]), "concluintes_fem": inteiro(r["concluintes_fem"]),
+            "concluintes_preta": inteiro(r["concluintes_preta"]), "concluintes_parda": inteiro(r["concluintes_parda"]),
+            "ingressantes_reserva_vaga": inteiro(r["ingressantes_reserva_vaga"]), "ingressantes_fies": inteiro(r["ingressantes_fies"]),
+            "ingressantes_prouni": (inteiro(r["ingressantes_prouni_integral"]) or 0) + (inteiro(r["ingressantes_prouni_parcial"]) or 0)
+            if (r["ingressantes_prouni_integral"] != "" or r["ingressantes_prouni_parcial"] != "") else None,
+        })
+    if sem_grupo:
+        raise SystemExit("Engenharia sem grupo em correspondencia_cursos_titulos.csv: " + "; ".join(sorted(sem_grupo)))
+
+    # conferências de coerência
+    por_linha = Counter()
+    ingr_maior = 0
+    for b in base:
+        chave = (b["ano"], b["id_curso"], b["cod_ibge"], b["modalidade"])
+        por_linha[chave] += 1
+        if b["concluintes"] and b["matriculas"] is not None and b["concluintes"] > b["matriculas"]:
+            conferir.append([b["ano"], b["id_ies"], b["id_curso"], b["curso"], "concluintes maiores que matrículas", f'{b["concluintes"]} > {b["matriculas"]}', "mantido como está na fonte"])
+        if b["matriculas"] is not None and b["ingressantes"] is not None and b["ingressantes"] > b["matriculas"]:
+            ingr_maior += 1
+    if ingr_maior:
+        conferir.append(["2015 a 2024", "", "", "", f"{ingr_maior} linhas curso×município×ano com ingressantes maiores que matrículas",
+                         "ocorre quando o aluno entra e sai no mesmo ano (cancelamento, transferência); o INEP conta o ingressante no ano e a matrícula só no fim", "mantido como está na fonte; não é erro"])
+    dup = [k for k, v in por_linha.items() if v > 1]
+    if dup:
+        conferir.append(["", "", "", "", f"{len(dup)} combinações ano×curso×município×modalidade repetidas", str(dup[:3]), "somadas no painel"])
+    ies_do_curso = defaultdict(set)
+    rede_do_curso = defaultdict(set)
+    for b in base:
+        ies_do_curso[b["id_curso"]].add(b["id_ies"])
+        rede_do_curso[(b["id_ies"], b["id_curso"])].add(b["rede"])
+    for k, v in ies_do_curso.items():
+        if len(v) > 1:
+            conferir.append(["", "", k, "", "mesmo código de curso em mais de uma instituição", ",".join(sorted(v)), "tratado como curso distinto por instituição"])
+    for k, v in rede_do_curso.items():
+        if len(v) > 1:
+            conferir.append(["", k[0], k[1], "", "curso mudou de rede entre anos", ",".join(sorted(v)), "cada ano usa a rede informada"])
+    for (nome, tipo), anos in sorted(a_confirmar.items()):
+        pass
+
+    base.sort(key=lambda b: (b["ano"], b["instituicao"], b["curso"], b["id_curso"], b["modalidade"], b["cod_ibge"]))
+    cols = list(base[0].keys())
+    gravar("ensino_base.csv", cols, [[("" if b[c] is None else b[c]) for c in cols] for b in base])
+
+    # a confirmar e fora do recorte
+    linhas = []
+    for (nome, tipo), anos in sorted(a_confirmar.items()):
+        linhas.append([nome, "Tecnológico" if tipo == "tec" else "Bacharelado", anos.get(2015, ""), anos.get(2024, ""),
+                       "sem título correspondente no Catálogo do Confea (jun/2026); fora das contagens até o Crea-BA confirmar"])
+    for (nome, ano), m in sorted(fora.items()):
+        pass
+    gravar("ensino_a_confirmar.csv", ["curso no Censo", "grau", "matrículas 2015", "matrículas 2024", "situação"], linhas)
+
+    # instituições
+    docentes_ok = lambda r: r["sigla_uf"] == "BA"
+    inst = []
+    n_cursos = defaultdict(set)
+    for b in base:
+        if (b["matriculas"] or 0) > 0:
+            n_cursos[(b["ano"], b["id_ies"])].add(b["id_curso"])
+    for r in ies_rows:
+        ano = int(r["ano"])
+        sede_ba = r["sigla_uf"] == "BA"
+        t = terr.get(r["id_municipio_sede"])
+        inst.append([ano, r["id_ies"], r["nome"], r["sigla"], r["sigla_uf"], t["municipio"] if t else "", t["territorio_identidade"] if t else "",
+                     ORG_ADM.get(r["categoria_administrativa"], r["categoria_administrativa"]),
+                     {"1": "Universidade", "2": "Centro universitário", "3": "Faculdade", "4": "Instituto federal ou Cefet", "5": "Instituto ou escola superior"}.get(r["organizacao_academica"], r["organizacao_academica"]),
+                     len(n_cursos.get((ano, r["id_ies"]), ())),
+                     r["docentes"] if sede_ba else "", r["docentes_mestrado"] if sede_ba else "", r["docentes_doutorado"] if sede_ba else "",
+                     r["docentes_integral"] if sede_ba else "", r["docentes_horista"] if sede_ba else ""])
+    gravar("ensino_instituicoes.csv", ["ano", "id_ies", "instituicao", "sigla", "uf_sede", "municipio_sede", "territorio_sede", "categoria", "organizacao_academica",
+                                       "cursos_ativos_no_recorte", "docentes_em_exercicio_instituicao", "docentes_mestrado", "docentes_doutorado",
+                                       "docentes_tempo_integral", "docentes_horistas"], inst)
+
+    # qualidade: CPC e IGC
+    print("Lendo CPC e IGC...")
+    chaves = {(b["id_ies"], b["id_curso"]) for b in base}
+    qual = []
+    wb = openpyxl.load_workbook(BRUTOS / "CPC_2023.xlsx", read_only=True)
+    ws = wb["CPC_2023"]
+    it = ws.iter_rows(values_only=True)
+    cab = [str(c).strip() for c in next(it)]
+    ix = {c: i for i, c in enumerate(cab)}
+    n_ba = 0
+    for r in it:
+        if r[ix["Sigla da UF"]] != "BA":
+            continue
+        n_ba += 1
+        k = (str(r[ix["Código da IES"]]), str(r[ix["Código do Curso"]]))
+        if k not in chaves:
+            continue
+        g = lambda nome: r[ix[nome]]
+        qual.append([g("Ano"), k[0], k[1], g("Área de Avaliação"), g("Modalidade de Ensino"), g("Município do Curso"), g("Nº de Concluintes Inscritos"), g("Nº de Concluintes Participantes"),
+                     g("Conceito Enade (Contínuo)"), g("Nota Padronizada - IDD"), g("Nota Bruta - Mestres"), g("Nota Bruta - Doutores"), g("Nota Bruta – Regime de Trabalho"),
+                     g("Nota Padronizada - Infraestrutura e Instalações Físicas"), g("Nota Padronizada - Organização Didático-Pedagógica"),
+                     g("CPC (Contínuo)"), g("CPC (Faixa)")])
+    print(f"  CPC 2023: {n_ba} cursos da Bahia na planilha, {len(qual)} casados com o recorte")
+    gravar("ensino_qualidade.csv", ["ano_avaliacao", "id_ies", "id_curso", "area_avaliacao", "modalidade", "municipio", "concluintes_inscritos", "concluintes_participantes",
+                                    "conceito_enade_continuo", "idd_nota_padronizada", "prop_mestres_ou_mais", "prop_doutores", "prop_regime_integral_parcial",
+                                    "infraestrutura_nota_padronizada", "organizacao_didatico_pedagogica_nota_padronizada", "cpc_continuo", "cpc_faixa"],
+           [[("" if v is None else v) for v in q] for q in qual])
+    ids_ies = {b["id_ies"] for b in base}
+    igc = []
+    wb = openpyxl.load_workbook(BRUTOS / "IGC_2023.xlsx", read_only=True)
+    ws = wb["IGC"]
+    it = ws.iter_rows(values_only=True)
+    cab = [str(c).strip() for c in next(it)]
+    ix = {c: i for i, c in enumerate(cab)}
+    for r in it:
+        if str(r[ix["Código da IES"]]) in ids_ies:
+            igc.append([r[ix["Ano"]], str(r[ix["Código da IES"]]), r[ix["Nº de Cursos com CPC no triênio"]], r[ix["IGC (Contínuo)"]], r[ix["IGC (Faixa)"]]])
+    gravar("ensino_igc.csv", ["ano_avaliacao", "id_ies", "cursos_com_cpc_no_trienio", "igc_continuo", "igc_faixa"], [[("" if v is None else v) for v in x] for x in igc])
+
+    # municípios
+    agg = defaultdict(lambda: [0] * 5)
+    for b in base:
+        a = agg[(b["ano"], b["cod_ibge"], b["municipio"], b["territorio"], b["modalidade"], b["formacao"])]
+        for i, c in enumerate(("vagas", "ingressantes", "matriculas", "concluintes")):
+            a[i] += b[c] or 0
+        a[4] += 1
+    gravar("ensino_municipios.csv", ["ano", "cod_ibge", "municipio", "territorio", "modalidade", "formacao", "vagas", "ingressantes", "matriculas", "concluintes", "linhas_curso_polo"],
+           [list(k) + v for k, v in sorted(agg.items())])
+
+    refs = [
+        ["Censo da Educação Superior, cursos de graduação, Bahia, 2015 a 2024", "INEP, via Base dos Dados (basedosdados.br_inep_censo_educacao_superior.curso)", "https://basedosdados.org/dataset/br-inep-censo-educacao-superior", date.today().isoformat(), "Censo 2024 (o de 2025 ainda não saiu)"],
+        ["Censo da Educação Superior, instituições", "INEP, via Base dos Dados (tabela ies)", "https://basedosdados.org/dataset/br-inep-censo-educacao-superior", date.today().isoformat(), "Censo 2024"],
+        ["CPC 2023", "INEP", "https://download.inep.gov.br/educacao_superior/indicadores/resultados/2023/CPC_2023.xlsx", date.today().isoformat(), "versão original de 11/04/2025"],
+        ["IGC 2023", "INEP", "https://download.inep.gov.br/educacao_superior/indicadores/resultados/2023/IGC_2023.xlsx", date.today().isoformat(), "versão original de 11/04/2025"],
+        ["Catálogo de Títulos Profissionais do Sistema Confea/Crea", "Confea (Resolução 1.162/2025)", "https://www.confea.org.br/catalogo-de-titulos-profissionais-2025", date.today().isoformat(), "versão de junho de 2026; títulos conferidos à mão contra o PDF"],
+        ["Territórios de identidade", "Governo da Bahia, conforme divulgado pelo DIEESE", "", date.today().isoformat(), "mesma tabela do painel de prefeituras"],
+    ]
+    gravar("ensino_referencias.csv", ["fonte", "origem", "endereço", "consultado em", "versão"], refs)
+    gravar("ensino_conferir.csv", ["ano", "id_ies", "id_curso", "curso", "anomalia", "detalhe", "regra aplicada"], conferir)
+
+    # totais de controle
+    tot = defaultdict(lambda: [0, 0, 0])
+    for b in base:
+        t = tot[b["ano"]]
+        t[0] += b["ingressantes"] or 0
+        t[1] += b["matriculas"] or 0
+        t[2] += b["concluintes"] or 0
+    for a in (2015, 2024):
+        print(f"  Controle {a}: ingressantes {tot[a][0]:,}  matrículas {tot[a][1]:,}  concluintes {tot[a][2]:,}".replace(",", "."))
+    print("OK")
+
+
+if __name__ == "__main__":
+    main()

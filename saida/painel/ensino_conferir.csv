@@ -1,0 +1,19 @@
+﻿ano;id_ies;id_curso;curso;anomalia;detalhe;regra aplicada
+2015 a 2024;;;;5226 linhas curso×município×ano com ingressantes maiores que matrículas;"ocorre quando o aluno entra e sai no mesmo ano (cancelamento, transferência); o INEP conta o ingressante no ano e a matrícula só no fim";"mantido como está na fonte; não é erro"
+;;1070727;;mesmo código de curso em mais de uma instituição;1410,396;tratado como curso distinto por instituição
+;;1070777;;mesmo código de curso em mais de uma instituição;1410,396;tratado como curso distinto por instituição
+;;1178530;;mesmo código de curso em mais de uma instituição;1883,2037;tratado como curso distinto por instituição
+;;1178531;;mesmo código de curso em mais de uma instituição;1883,2037;tratado como curso distinto por instituição
+;;1178532;;mesmo código de curso em mais de uma instituição;1883,2037;tratado como curso distinto por instituição
+;;119058;;mesmo código de curso em mais de uma instituição;1883,2037;tratado como curso distinto por instituição
+;;36133;;mesmo código de curso em mais de uma instituição;1410,396;tratado como curso distinto por instituição
+;;49075;;mesmo código de curso em mais de uma instituição;1410,396;tratado como curso distinto por instituição
+;;55173;;mesmo código de curso em mais de uma instituição;1410,396;tratado como curso distinto por instituição
+;;94543;;mesmo código de curso em mais de uma instituição;1410,396;tratado como curso distinto por instituição
+;;94559;;mesmo código de curso em mais de uma instituição;1410,396;tratado como curso distinto por instituição
+;;1070725;;mesmo código de curso em mais de uma instituição;1410,396;tratado como curso distinto por instituição
+;;1172259;;mesmo código de curso em mais de uma instituição;1410,396;tratado como curso distinto por instituição
+;;1172325;;mesmo código de curso em mais de uma instituição;1410,396;tratado como curso distinto por instituição
+;;1321632;;mesmo código de curso em mais de uma instituição;1883,2037;tratado como curso distinto por instituição
+;;1322106;;mesmo código de curso em mais de uma instituição;1883,2037;tratado como curso distinto por instituição
+;;1322107;;mesmo código de curso em mais de uma instituição;1883,2037;tratado como curso distinto por instituição

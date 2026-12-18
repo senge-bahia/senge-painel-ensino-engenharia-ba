@@ -1,0 +1,116 @@
+tipo;nome_normalizado;formacao;grupo;codigo_titulo;titulo_catalogo;observacao
+bach;engenharia civil;Engenharia;Civil;111-02-00;Engenheiro Civil;
+bach;engenharia de producao civil;Engenharia;Civil;111-11-01;Engenheiro de Produção - Civil;
+bach;engenharia de transportes e logistica;Engenharia;Civil;111-14-00;Engenheiro de Transportes;
+bach;engenharia de agrimensura e cartografica;Engenharia;Civil;161-10-00;Engenheiro Agrimensor e Cartógrafo;
+bach;engenharia de agrimensura;Engenharia;Civil;161-02-00;Engenheiro Agrimensor;
+bach;engenharia cartografica e de agrimensura;Engenharia;Civil;161-10-00;Engenheiro Agrimensor e Cartógrafo;
+bach;engenharia eletrica;Engenharia;Elétrica;121-08-00;Engenheiro Eletricista;
+bach;engenharia industrial eletrica;Engenharia;Elétrica;121-11-01;Engenheiro Industrial - Elétrica;
+bach;engenharia de energia;Engenharia;Elétrica;121-13-00;Engenheiro de Energia;
+bach;engenharia de energias;Engenharia;Elétrica;121-13-00;Engenheiro de Energia;
+bach;engenharia eletronica;Engenharia;Elétrica;121-09-00;Engenheiro em Eletrônica;
+bach;engenharia de telecomunicacoes;Engenharia;Elétrica;121-06-00;Engenheiro de Telecomunicações;
+bach;engenharia de computacao;Engenharia;Computação;121-01-00;Engenheiro de Computação;
+bach;engenharia da computacao;Engenharia;Computação;121-01-00;Engenheiro de Computação;
+bach;engenharia de sistemas;Engenharia;Computação;;;Título não localizado no Catálogo; entra pela regra das engenharias
+bach;engenharia de software;Engenharia;Software e dados;121-14-00;Engenheiro de Software;
+bach;engenharia de dados;Engenharia;Software e dados;;;Título não localizado no Catálogo; entra pela regra das engenharias
+bach;engenharia devops;Engenharia;Software e dados;;;Título não localizado no Catálogo; entra pela regra das engenharias
+bach;engenharia de seguranca cibernetica;Engenharia;Software e dados;;;Título não localizado no Catálogo; entra pela regra das engenharias
+bach;engenharia de controle e automacao;Engenharia;Controle, automação e mecatrônica;121-03-00;Engenheiro de Controle e Automação;
+bach;engenharia de controle e automacao de processos;Engenharia;Controle, automação e mecatrônica;121-03-00;Engenheiro de Controle e Automação;
+bach;engenharia mecatronica;Engenharia;Controle, automação e mecatrônica;131-15-00;Engenheiro Mecatrônico;
+bach;engenharia mecanica;Engenharia;Mecânica;131-08-00;Engenheiro Mecânico;
+bach;engenharia industrial mecanica;Engenharia;Mecânica;131-07-02;Engenheiro Industrial - Mecânica;
+bach;engenharia automotiva;Engenharia;Mecânica;131-13-00;Engenheiro Automotivo;
+bach;engenharia de manutencao e diagnostico industrial;Engenharia;Mecânica;;;Título não localizado no Catálogo; entra pela regra das engenharias
+bach;engenharia de producao;Engenharia;Produção;131-06-00;Engenheiro de Produção;
+bach;engenharia de producao mecanica;Engenharia;Produção;131-06-01;Engenheiro de Produção - Mecânica;
+bach;engenharia de producao quimica;Engenharia;Produção;141-04-02;Engenheiro de Produção - Química;
+bach;engenharia agroindustrial;Engenharia;Produção;311-06-00;Engenheiro Agroindustrial;
+bach;engenharia quimica;Engenharia;Química e materiais;141-06-00;Engenheiro Químico;
+bach;engenharia de materiais;Engenharia;Química e materiais;141-02-00;Engenheiro de Materiais;
+bach;engenharia de bioprocessos e biotecnologia;Engenharia;Química e materiais;141-12-00;Engenheiro de Bioprocessos e Biotecnologia;
+bach;engenharia de biotecnologia;Engenharia;Química e materiais;141-12-03;Engenheiro de Biotecnologia e Bioprocessos;
+bach;engenharia ambiental;Engenharia;Ambiental e sanitária;111-01-00;Engenheiro Ambiental;
+bach;engenharia ambiental e sanitaria;Engenharia;Ambiental e sanitária;111-01-03;Engenheiro Ambiental e Sanitarista;
+bach;engenharia sanitaria e ambiental;Engenharia;Ambiental e sanitária;111-09-00;Engenheiro Sanitarista e Ambiental;
+bach;engenharia ambiental e da sustentabilidade;Engenharia;Ambiental e sanitária;111-01-00;Engenheiro Ambiental;Correspondência aproximada
+bach;engenharia agronomica;Agronomia;Agronomia e agrícola;311-02-00;Engenheiro Agrônomo;Título truncado no rascunho do Catálogo; conferir
+bach;engenharia agricola e ambiental;Engenharia;Agronomia e agrícola;311-01-00;Engenheiro Agrícola;
+bach;engenharia florestal;Engenharia;Florestal;311-04-00;Engenheiro Florestal;
+bach;engenharia de alimentos;Engenharia;Alimentos;141-01-00;Engenheiro de Alimentos;
+bach;engenharia de minas;Engenharia;Minas e petróleo;151-01-00;Engenheiro de Minas;
+bach;engenharia de petroleo;Engenharia;Minas e petróleo;141-08-00;Engenheiro de Petróleo;
+bach;engenharia de petroleo e gas;Engenharia;Minas e petróleo;141-08-01;Engenheiro de Petróleo e Gás;
+bach;engenharia de pesca;Engenharia;Pesca e aquicultura;311-03-00;Engenheiro de Pesca;
+bach;engenharia de aquicultura;Engenharia;Pesca e aquicultura;311-07-00;Engenheiro de Aquicultura;
+bach;engenharia de aquicultura e recursos hidricos;Engenharia;Pesca e aquicultura;311-07-00;Engenheiro de Aquicultura;Correspondência aproximada
+bach;engenharia biomedica;Engenharia;Biomédica;121-12-00;Engenheiro Biomédico;
+bach;engenharia de tecnologia assistiva e acessibilidade;Engenharia;Outras;;;Título não localizado no Catálogo; entra pela regra das engenharias
+bach;engenharia de design digital;Engenharia;Outras;;;Título não localizado no Catálogo; entra pela regra das engenharias
+bach;engenharia de aplicacao;Engenharia;Outras;;;Título não localizado no Catálogo; entra pela regra das engenharias
+bach;engenharia;Engenharia;Outras;;;Título não localizado no Catálogo; entra pela regra das engenharias
+bach;agronomia;Agronomia;Agronomia e agrícola;311-02-00;Engenheiro Agrônomo;Título truncado no rascunho do Catálogo; conferir
+bach;geologia;Outros bacharelados do Sistema;Geologia;151-03-00;Geólogo;
+bach;geofisica;Outros bacharelados do Sistema;Geofísica;151-05-00;Geofísico;
+bach;geografia;Outros bacharelados do Sistema;Geografia (bacharelado);161-09-00;Geógrafo;Só o bacharelado; a licenciatura fica fora
+bach;urbanismo;Outros bacharelados do Sistema;Urbanismo;111-13-00;Urbanista;Título compartilhado com outra área
+bach;design de interiores;Outros bacharelados do Sistema;Design de Interiores;111-18-00;Designer de Interiores;Título compartilhado com outra área
+tec;administracao rural;Tecnólogo;Agropecuária e agroindústria;312-02-00;Tecnólogo em Administração Rural;
+tec;agricultura;Tecnólogo;Agropecuária e agroindústria;312-03-00;Tecnólogo em Agricultura;
+tec;agrimensura;Tecnólogo;Topografia e geoprocessamento;162-03-00;Tecnólogo em Agrimensura;
+tec;agroecologia;Tecnólogo;Agropecuária e agroindústria;312-23-00;Tecnólogo em Agroecologia;
+tec;agroindustria;Tecnólogo;Agropecuária e agroindústria;312-22-00;Tecnólogo em Agroindústria;
+tec;agronegocio;Tecnólogo;Agropecuária e agroindústria;312-29-00;Tecnólogo em Agronegócios;Título compartilhado com outra área
+tec;agronegocios;Tecnólogo;Agropecuária e agroindústria;312-29-00;Tecnólogo em Agronegócios;Título compartilhado com outra área
+tec;gestao de agronegocios;Tecnólogo;Agropecuária e agroindústria;312-29-00;Tecnólogo em Agronegócios;Título compartilhado com outra área
+tec;gestao do agronegocio;Tecnólogo;Agropecuária e agroindústria;312-29-01;Tecnólogo em Gestão do Agronegócio;Título compartilhado com outra área
+tec;agronomia;Tecnólogo;Agropecuária e agroindústria;312-04-00;Tecnólogo em Agronomia;
+tec;agropecuaria;Tecnólogo;Agropecuária e agroindústria;312-05-00;Tecnólogo em Agropecuária;
+tec;alimentos;Tecnólogo;Química, alimentos e petróleo;142-01-00;Tecnólogo em Alimentos;
+tec;aquicultura;Tecnólogo;Agropecuária e agroindústria;312-06-00;Tecnólogo em Aquicultura;
+tec;automacao industrial;Tecnólogo;Eletricidade, eletrônica e telecomunicações;122-01-00;Tecnólogo em Automação Industrial;
+tec;biocombustiveis;Tecnólogo;Química, alimentos e petróleo;142-12-00;Tecnólogo em Biocombustíveis;
+tec;construcao de edificios;Tecnólogo;Construção civil e saneamento;112-01-07;Tecnólogo em Construção de Edifícios;
+tec;construcao naval;Tecnólogo;Mecânica e produção industrial;132-02-00;Tecnólogo em Construção Naval;
+tec;controle de obras;Tecnólogo;Construção civil e saneamento;112-09-01;Tecnólogo em Controle de Obras;
+tec;design de interiores;Tecnólogo;Construção civil e saneamento;112-18-00;Tecnólogo em Design de Interiores;Título compartilhado com outra área
+tec;eletronica industrial;Tecnólogo;Eletricidade, eletrônica e telecomunicações;122-05-00;Tecnólogo em Eletrônica Industrial;
+tec;energias renovaveis;Tecnólogo;Eletricidade, eletrônica e telecomunicações;122-17-00;Tecnólogo em Energias Renováveis;
+tec;fabricacao mecanica;Tecnólogo;Mecânica e produção industrial;132-20-00;Tecnólogo em Fabricação Mecânica;
+tec;geoprocessamento;Tecnólogo;Topografia e geoprocessamento;162-02-00;Tecnólogo em Geoprocessamento;
+tec;gestao ambiental;Tecnólogo;Construção civil e saneamento;112-11-00;Tecnólogo em Gestão Ambiental;Título compartilhado com outra área
+tec;gestao da producao;Tecnólogo;Mecânica e produção industrial;132-19-00;Tecnólogo em Gestão da Produção Industrial;Correspondência aproximada; título compartilhado com outra área
+tec;gestao da producao industrial;Tecnólogo;Mecânica e produção industrial;132-19-00;Tecnólogo em Gestão da Produção Industrial;Título compartilhado com outra área
+tec;gestao de producao industrial;Tecnólogo;Mecânica e produção industrial;132-19-00;Tecnólogo em Gestão da Produção Industrial;Título compartilhado com outra área
+tec;gestao da qualidade;Tecnólogo;Mecânica e produção industrial;132-21-00;Tecnólogo em Gestão da Qualidade;Título compartilhado com outra área
+tec;gestao de cooperativas;Tecnólogo;Agropecuária e agroindústria;312-31-00;Tecnólogo em Gestão de Cooperativas;Título compartilhado com outra área
+tec;manutencao de aeronaves;Tecnólogo;Mecânica e produção industrial;132-01-03;Tecnólogo em Manutenção de Aeronaves;
+tec;manutencao industrial;Tecnólogo;Mecânica e produção industrial;132-22-00;Tecnólogo em Manutenção Industrial;
+tec;mecatronica automotiva;Tecnólogo;Mecânica e produção industrial;132-18-01;Tecnólogo em Mecatrônica Automotiva;
+tec;mecatronica industrial;Tecnólogo;Mecânica e produção industrial;132-18-00;Tecnólogo em Mecatrônica Industrial;
+tec;paisagismo;Tecnólogo;Agropecuária e agroindústria;312-27-00;Tecnólogo em Paisagismo e Jardinagem;Correspondência aproximada
+tec;paisagismo e jardinagem;Tecnólogo;Agropecuária e agroindústria;312-27-00;Tecnólogo em Paisagismo e Jardinagem;
+tec;pecuaria;Tecnólogo;Agropecuária e agroindústria;312-17-00;Tecnólogo em Pecuária;
+tec;petroleo e gas;Tecnólogo;Química, alimentos e petróleo;142-08-00;Tecnólogo em Petróleo e Gás;
+tec;polimeros;Tecnólogo;Química, alimentos e petróleo;142-09-00;Tecnólogo em Polímeros;
+tec;processos ambientais;Tecnólogo;Construção civil e saneamento;112-10-00;Tecnólogo em Processos Ambientais;
+tec;processos cervejeiros;Tecnólogo;Agropecuária e agroindústria;312-33-00;Tecnólogo em Processos Cervejeiros;
+tec;processos metalurgicos;Tecnólogo;Mecânica e produção industrial;132-10-01;Tecnólogo em Processos Metalúrgicos;
+tec;processos quimicos;Tecnólogo;Química, alimentos e petróleo;142-11-00;Tecnólogo em Processos Químicos;
+tec;producao cervejeira;Tecnólogo;Agropecuária e agroindústria;312-33-01;Tecnólogo em Produção Cervejeira;
+tec;producao de cerveja;Tecnólogo;Agropecuária e agroindústria;312-33-02;Tecnólogo em Produção de Cerveja;
+tec;producao de graos;Tecnólogo;Agropecuária e agroindústria;312-28-00;Tecnólogo em Produção de Grãos;
+tec;redes de computadores;Tecnólogo;Eletricidade, eletrônica e telecomunicações;122-14-00;Tecnólogo em Redes de Computadores;
+tec;refrigeracao e climatizacao;Tecnólogo;Mecânica e produção industrial;132-24-00;Tecnólogo em Refrigeração e Climatização;
+tec;saneamento ambiental;Tecnólogo;Construção civil e saneamento;112-06-02;Tecnólogo em Saneamento Ambiental;
+tec;seguranca do trabalho;Tecnólogo;Segurança do trabalho;422-01-00;Tecnólogo de Segurança do Trabalho;
+tec;seguranca no trabalho;Tecnólogo;Segurança do trabalho;422-01-00;Tecnólogo de Segurança do Trabalho;
+tec;sistemas automotivos;Tecnólogo;Mecânica e produção industrial;132-25-00;Tecnólogo em Sistemas Automotivos;
+tec;sistemas biomedicos;Tecnólogo;Eletricidade, eletrônica e telecomunicações;122-20-00;Tecnólogo em Sistemas Biomédicos;
+tec;sistemas eletricos;Tecnólogo;Eletricidade, eletrônica e telecomunicações;122-09-00;Tecnólogo em Sistemas Elétricos;
+tec;soldagem;Tecnólogo;Mecânica e produção industrial;132-15-00;Tecnólogo em Soldagem;
+tec;metalurgia;Tecnólogo;Mecânica e produção industrial;132-10-00;Tecnólogo em Metalurgia;
+tec;transporte terrestre;Tecnólogo;Construção civil e saneamento;112-15-00;Tecnólogo em Transporte Terrestre;

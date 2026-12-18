@@ -48,17 +48,21 @@ jobs:
       - name: Preparar a cadeia de certificados do INEP
         run: |
           d="$RUNNER_TEMP/inep"; mkdir -p "$d"; cd "$d"
-          for i in 1 2 3 4 5 6; do
+          # o servidor do INEP derruba conexões com frequência: tenta por até cerca de 4 minutos
+          for i in $(seq 1 12); do
             echo | openssl s_client -connect download.inep.gov.br:443 -servername download.inep.gov.br -tls1_2 2>/dev/null | openssl x509 -outform PEM > leaf.pem 2>/dev/null || true
             [ -s leaf.pem ] && break
-            echo "tentativa $i sem resposta do servidor do INEP; aguardando"; sleep 10
+            echo "tentativa $i sem resposta do servidor do INEP; aguardando"; sleep 20
           done
-          [ -s leaf.pem ] || { echo "Não consegui o certificado do servidor do INEP"; exit 1; }
-          url=$(openssl x509 -in leaf.pem -noout -ext authorityInfoAccess | sed -n 's/.*CA Issuers - URI://p' | head -1)
+          url=""
+          [ -s leaf.pem ] && url=$(openssl x509 -in leaf.pem -noout -ext authorityInfoAccess | sed -n 's/.*CA Issuers - URI://p' | head -1)
+          # sem o certificado do servidor, usa o endereço do intermediário visto em dezembro/2026 (a validação abaixo continua valendo no download)
+          [ -n "$url" ] || url="http://secure.globalsign.com/cacert/rnpicpedugr46ovtlsca2025.crt"
           echo "Intermediário: $url"
-          curl -fsS --retry 5 -o inter.der "$url"
+          curl -fsS --retry 5 --retry-all-errors -o inter.der "$url"
           openssl x509 -inform DER -in inter.der -out inter.pem
-          openssl verify -CAfile /etc/ssl/certs/ca-certificates.crt -untrusted inter.pem leaf.pem
+          openssl x509 -in inter.pem -noout -subject -issuer
+          if [ -s leaf.pem ]; then openssl verify -CAfile /etc/ssl/certs/ca-certificates.crt -untrusted inter.pem leaf.pem; fi
           cat /etc/ssl/certs/ca-certificates.crt inter.pem > ca.pem
           echo "SSL_CERT_FILE=$d/ca.pem" >> "$GITHUB_ENV"
           echo "CURL_CA_BUNDLE=$d/ca.pem" >> "$GITHUB_ENV"

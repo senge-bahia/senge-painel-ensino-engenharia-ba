@@ -9,6 +9,7 @@ Só faz pedido HEAD: não baixa nada. Usa só a biblioteca padrão.
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -25,15 +26,23 @@ def ultimo_ano():
     return max(anos)
 
 
-def existe(url):
+def existe(url, tentativas=6):
+    """O servidor do INEP derruba conexões de vez em quando ("connection reset"): tenta de novo antes de desistir."""
     req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "painel-ensino-engenharia-ba (verificacao anual)"})
-    try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            return r.status == 200, int(r.headers.get("Content-Length") or 0)
-    except urllib.error.HTTPError as e:
-        if e.code in (403, 404):
-            return False, 0
-        raise
+    for i in range(1, tentativas + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.status == 200, int(r.headers.get("Content-Length") or 0)
+        except urllib.error.HTTPError as e:
+            if e.code in (403, 404):
+                return False, 0
+            erro = e
+        except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
+            erro = e
+        print(f"tentativa {i} de {tentativas} falhou: {erro}", file=sys.stderr)
+        if i < tentativas:
+            time.sleep(10)
+    raise SystemExit(f"Não consegui falar com o servidor do INEP: {erro}")
 
 
 def main():

@@ -42,6 +42,27 @@ jobs:
         with:
           python-version: "3.12"
 
+      # O servidor do INEP não envia o certificado intermediário (RNP / GlobalSign): navegadores e o Windows o buscam sozinhos,
+      # mas o OpenSSL do Linux recusa a conexão. Aqui o intermediário é baixado do endereço indicado no próprio certificado
+      # e a cadeia é conferida até uma autoridade raiz do sistema; se não fechar, o fluxo para. A verificação do TLS continua ligada.
+      - name: Preparar a cadeia de certificados do INEP
+        run: |
+          d="$RUNNER_TEMP/inep"; mkdir -p "$d"; cd "$d"
+          for i in 1 2 3 4 5 6; do
+            echo | openssl s_client -connect download.inep.gov.br:443 -servername download.inep.gov.br -tls1_2 2>/dev/null | openssl x509 -outform PEM > leaf.pem 2>/dev/null
+            [ -s leaf.pem ] && break
+            echo "tentativa $i sem resposta do servidor do INEP; aguardando"; sleep 10
+          done
+          [ -s leaf.pem ] || { echo "Não consegui o certificado do servidor do INEP"; exit 1; }
+          url=$(openssl x509 -in leaf.pem -noout -ext authorityInfoAccess | sed -n 's/.*CA Issuers - URI://p' | head -1)
+          echo "Intermediário: $url"
+          curl -fsS --retry 5 -o inter.der "$url"
+          openssl x509 -inform DER -in inter.der -out inter.pem
+          openssl verify -CAfile /etc/ssl/certs/ca-certificates.crt -untrusted inter.pem leaf.pem
+          cat /etc/ssl/certs/ca-certificates.crt inter.pem > ca.pem
+          echo "SSL_CERT_FILE=$d/ca.pem" >> "$GITHUB_ENV"
+          echo "CURL_CA_BUNDLE=$d/ca.pem" >> "$GITHUB_ENV"
+
       - name: Procurar o Censo no site do INEP
         id: v
         run: python -I -X utf8 scripts/verificar_novo_censo.py "$ANO_FORCADO"
@@ -62,7 +83,7 @@ jobs:
         if: steps.v.outputs.achou == 'sim' && (steps.ramo.outputs.existe == 'nao' || env.SIMULAR == 'true')
         run: |
           mkdir -p "$RUNNER_TEMP/inep"
-          curl -fL --retry 3 -o "$RUNNER_TEMP/inep/censo.zip" "${{ steps.v.outputs.url }}"
+          curl -fL --retry 6 --retry-all-errors --retry-delay 15 -o "$RUNNER_TEMP/inep/censo.zip" "${{ steps.v.outputs.url }}"
           ls -l "$RUNNER_TEMP/inep/censo.zip"
 
       - name: Extrair o recorte da Bahia

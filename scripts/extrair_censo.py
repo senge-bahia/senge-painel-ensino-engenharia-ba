@@ -1,12 +1,14 @@
-"""Extrai o recorte da Bahia do Censo da Educação Superior 2025 direto dos microdados do INEP (sem BigQuery, sem chave).
+"""Extrai o recorte da Bahia do Censo da Educação Superior (de 2025 em diante) direto dos microdados do INEP (sem BigQuery, sem chave).
 
-Uso:  python -I scripts/extrair_censo_2025.py <microdados_censo_educacao_superior_2025.zip>
-Fonte: https://download.inep.gov.br/microdados/microdados_censo_educacao_superior_2025.zip  (dados abertos do INEP)
+Uso:  python -I -X utf8 scripts/extrair_censo.py <ano> <microdados_censo_educacao_superior_<ano>.zip>
+Fonte: https://download.inep.gov.br/microdados/microdados_censo_educacao_superior_<ano>.zip  (dados abertos do INEP; em 2024 o nome tinha "da")
 
 Grava em dados_publicos_brutos/, no mesmo formato dos arquivos 2015-2024 que vieram da Base dos Dados:
-  censo_cursos_recorte_ba_2025.csv        curso × município (local de oferta)
-  censo_perfil_alunos_recorte_ba_2025.csv perfil dos alunos (sexo, idade, cor, reserva de vaga, financiamento)
-  censo_ies_recorte_2025.csv              instituições e docentes em exercício
+  censo_cursos_recorte_ba_<ano>.csv        curso × município (local de oferta)
+  censo_perfil_alunos_recorte_ba_<ano>.csv perfil dos alunos (sexo, idade, cor, reserva de vaga, financiamento)
+  censo_ies_recorte_<ano>.csv              instituições e docentes em exercício
+
+Se o INEP mudar o leiaute (coluna ou tabela que não existe mais), o script para com uma mensagem, em vez de gravar dados errados.
 
 Por que a tabela de ALUNO, nível de agregação 3 (local de oferta), e não a de curso:
   a partir de 2025 a tabela de curso traz o ensino a distância só no local de registro do curso (na Bahia, 14 locais
@@ -27,7 +29,17 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8")
 RAIZ = Path(__file__).resolve().parent.parent
 BRUTOS = RAIZ / "dados_publicos_brutos"
-ANO = "2025"
+ANO = None  # definido em main
+
+# Colunas que o script usa em cada tabela dos microdados: se alguma sumir, o leiaute mudou e o script para.
+COLUNAS = {
+    "tabela_curso.csv": ["SG_UF_LO", "TP_NIVEL_ACADEMICO", "NO_CURSO", "TP_GRAU_ACADEMICO", "TP_MODALIDADE_ENSINO", "CO_CURSO", "CO_LOCAL_OFERTA", "QT_VAGA_TOTAL", "QT_INSCRITO_TOTAL"],
+    "tabela_aluno.csv": ["SG_UF_LO", "TP_NIVEL_ACADEMICO", "NO_CURSO", "TP_GRAU_ACADEMICO", "TP_MODALIDADE_ENSINO", "TP_NIVEL_AGREGACAO", "CO_CURSO", "CO_LOCAL_OFERTA", "CO_IES",
+                         "CO_MUNICIPIO_LO", "TP_REDE", "TP_CATEGORIA_ADMINISTRATIVA", "CO_CINE_ROTULO", "QT_ING", "QT_MAT", "QT_CONC", "QT_ING_FEM", "QT_MAT_FEM", "QT_CONC_FEM",
+                         "QT_CONC_PRETA", "QT_CONC_PARDA", "QT_ING_RESERVA_VAGA", "QT_ING_FIES", "QT_ING_PROUNII", "QT_ING_PROUNIP", "QT_CONC_RVPPI", "QT_ING_RVPPI"],
+    "tabela_ies.csv": ["CO_IES", "NO_IES", "SG_IES", "SG_UF_IES", "CO_MUNICIPIO_IES", "TP_CATEGORIA_ADMINISTRATIVA", "TP_ORGANIZACAO_ACADEMICA"],
+    "tabela_docente.csv": ["CO_IES", "TP_NIVEL_AGREGACAO", "QT_DOC_EX_FEMI", "QT_DOC_EX_MASC", "QT_DOC_EX_MEST", "QT_DOC_EX_DOUT", "QT_DOC_EX_INT", "QT_DOC_EX_HOR"],
+}
 
 # Mesmo recorte do filtro usado na Base dos Dados (nomes de curso em minúsculas).
 BACH_EXTRA = {"agronomia", "design de interiores", "geofisica", "geografia", "geologia", "urbanismo"}
@@ -84,6 +96,9 @@ def abrir(z, sufixo):
 def ler_tabela(z, sufixo):
     r = csv.reader(abrir(z, sufixo), delimiter=";")
     h = next(r)
+    falta = [c for c in COLUNAS.get(sufixo, []) if c not in h]
+    if falta:
+        raise SystemExit(f"O leiaute de {sufixo} mudou: faltam as colunas {falta}. Ajuste scripts/extrair_censo.py antes de usar este Censo.")
     return h, {k: i for i, k in enumerate(h)}, r
 
 
@@ -95,7 +110,9 @@ def gravar(nome, cols, linhas):
     print(f"  {nome}: {len(linhas)} linhas")
 
 
-def main(caminho):
+def main(ano, caminho):
+    global ANO
+    ANO = str(ano)
     z = zipfile.ZipFile(caminho)
 
     # 1) curso: vagas e inscritos do presencial, por (curso, local)
@@ -143,7 +160,7 @@ def main(caminho):
                        v("QT_ING_FEM"), v("QT_MAT_FEM"), v("QT_CONC_FEM"), v("QT_CONC_PRETA"), v("QT_CONC_PARDA"),
                        v("QT_ING_RESERVA_VAGA"), v("QT_ING_FIES"), v("QT_ING_PROUNII"), v("QT_ING_PROUNIP")])
     cursos.sort(key=lambda c: (c[1], c[2], c[3]))
-    gravar("censo_cursos_recorte_ba_2025.csv",
+    gravar(f"censo_cursos_recorte_ba_{ANO}.csv",
            ["ano", "id_ies", "id_curso", "id_municipio", "tipo_modalidade_ensino", "rede", "tipo_organizacao_administrativa", "tipo_grau_academico", "nome_curso",
             "id_curso_cine", "vagas", "inscritos", "ingressantes", "matriculas", "concluintes", "ingressantes_fem", "matriculas_fem", "concluintes_fem",
             "concluintes_preta", "concluintes_parda", "ingressantes_reserva_vaga", "ingressantes_fies", "ingressantes_prouni_integral", "ingressantes_prouni_parcial"],
@@ -158,6 +175,9 @@ def main(caminho):
               ("cota_etnica", "{p}_RVPPI"), ("cota_renda", "{p}_RVSOCIAL_RF"), ("cota_rede_publica", "{p}_RVREDEPUBLICA"),
               ("fies", "{p}_FIES"), ("prouni_integral", "{p}_PROUNII"), ("prouni_parcial", "{p}_PROUNIP"), ("apoio_social", "{p}_APOIO_SOCIAL")]
     pref = {"c": "QT_CONC", "i": "QT_ING"}
+    falta = sorted({m.format(p=b) for _, m in campos for b in pref.values()} - set(ix))
+    if falta:
+        raise SystemExit(f"O leiaute de tabela_aluno.csv mudou: faltam as colunas {falta}. Ajuste scripts/extrair_censo.py antes de usar este Censo.")
     perfil = defaultdict(lambda: {"cursos": 0, **{f"{p}_{k}": 0 for p in pref for k, _ in campos}, "c_total_demo": 0, "i_total_demo": 0})
     for x in n3:
         mod = x[ix["TP_MODALIDADE_ENSINO"]]
@@ -177,7 +197,7 @@ def main(caminho):
     cols = ["ano", "nome_curso", "rede", "modalidade", "grau", "cursos"] + [f"c_{k}" for k, _ in campos] + [f"i_{k}" for k, _ in campos] + ["c_total_demo", "i_total_demo"]
     linhas = [[ANO, k[0], k[1], k[2], k[3], a["cursos"]] + [a[f"c_{n}"] for n, _ in campos] + [a[f"i_{n}"] for n, _ in campos] + [a["c_total_demo"], a["i_total_demo"]]
               for k, a in sorted(perfil.items())]
-    gravar("censo_perfil_alunos_recorte_ba_2025.csv", cols, linhas)
+    gravar(f"censo_perfil_alunos_recorte_ba_{ANO}.csv", cols, linhas)
 
     # 4) instituições e docentes em exercício (tabela de docente, nível IES)
     print("Instituições e docentes...")
@@ -193,14 +213,14 @@ def main(caminho):
         g = (lambda c: inteiro(d[dx[c]])) if d else (lambda c: None)
         saida.append([ANO, i, x[jx["NO_IES"]], x[jx["SG_IES"]], x[jx["SG_UF_IES"]], x[jx["CO_MUNICIPIO_IES"]], x[jx["TP_CATEGORIA_ADMINISTRATIVA"]],
                       x[jx["TP_ORGANIZACAO_ACADEMICA"]], soma(g("QT_DOC_EX_FEMI"), g("QT_DOC_EX_MASC")), g("QT_DOC_EX_MEST"), g("QT_DOC_EX_DOUT"), g("QT_DOC_EX_INT"), g("QT_DOC_EX_HOR")])
-    gravar("censo_ies_recorte_2025.csv",
+    gravar(f"censo_ies_recorte_{ANO}.csv",
            ["ano", "id_ies", "nome", "sigla", "sigla_uf", "id_municipio_sede", "categoria_administrativa", "organizacao_academica", "docentes",
             "docentes_mestrado", "docentes_doutorado", "docentes_integral", "docentes_horista"], [["" if v is None else v for v in s] for s in saida])
     print(f"Valores com ponto de milhar corrigidos nas colunas usadas: {ponto_de_milhar}")
-    print("Controle 2025:", {m: tuple(sum(c[i] or 0 for c in cursos if c[4] == m) for i in (12, 13, 14)) for m in sorted({c[4] for c in cursos})}, "(ingressantes, matrículas, concluintes)")
+    print(f"Controle {ANO}:", {m: tuple(sum(c[i] or 0 for c in cursos if c[4] == m) for i in (12, 13, 14)) for m in sorted({c[4] for c in cursos})}, "(ingressantes, matrículas, concluintes)")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) != 3 or not sys.argv[1].isdigit():
         raise SystemExit(__doc__)
-    main(sys.argv[1])
+    main(int(sys.argv[1]), sys.argv[2])

@@ -1,0 +1,124 @@
+name: Verificar novo Censo da Educação Superior
+
+# Toda segunda-feira procura, no site do INEP, o Censo do ano seguinte ao último já incorporado.
+# Quando ele existe: baixa os microdados, extrai o recorte da Bahia, refaz o painel e os CSVs da planilha,
+# grava tudo num ramo próprio (censo-AAAA) e abre um aviso (issue) com os totais e o link para criar o pull request.
+# NÃO publica nada: o painel só muda quando uma pessoa revisa e aceita o ramo (merge na main).
+# Não usa chave nem segredo: os microdados do INEP são públicos.
+on:
+  schedule:
+    - cron: "0 11 * * 1"   # segunda-feira, 11h UTC (8h em Brasília)
+  workflow_dispatch:
+    inputs:
+      ano:
+        description: "Ano do Censo a processar (vazio = o ano seguinte ao último incorporado)"
+        required: false
+        default: ""
+      simular:
+        description: "true = só mostra o resultado, sem criar ramo nem aviso (para teste)"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: novo-censo
+  cancel-in-progress: false
+
+jobs:
+  censo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ANO_FORCADO: ${{ inputs.ano }}
+      SIMULAR: ${{ inputs.simular }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Procurar o Censo no site do INEP
+        id: v
+        run: python -I -X utf8 scripts/verificar_novo_censo.py "$ANO_FORCADO"
+
+      - name: Já existe ramo para este ano?
+        id: ramo
+        if: steps.v.outputs.achou == 'sim'
+        run: |
+          if git ls-remote --exit-code --heads origin "censo-${{ steps.v.outputs.ano }}" >/dev/null; then
+            echo "existe=sim" >> "$GITHUB_OUTPUT"
+            echo "O ramo censo-${{ steps.v.outputs.ano }} já existe: nada a fazer."
+          else
+            echo "existe=nao" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Baixar os microdados
+        id: baixar
+        if: steps.v.outputs.achou == 'sim' && (steps.ramo.outputs.existe == 'nao' || env.SIMULAR == 'true')
+        run: |
+          mkdir -p "$RUNNER_TEMP/inep"
+          curl -fL --retry 3 -o "$RUNNER_TEMP/inep/censo.zip" "${{ steps.v.outputs.url }}"
+          ls -l "$RUNNER_TEMP/inep/censo.zip"
+
+      - name: Extrair o recorte da Bahia
+        if: steps.baixar.outcome == 'success'
+        run: python -I -X utf8 scripts/extrair_censo.py "${{ steps.v.outputs.ano }}" "$RUNNER_TEMP/inep/censo.zip"
+
+      - name: Refazer o painel e os CSVs da planilha
+        if: steps.baixar.outcome == 'success'
+        run: |
+          pip install openpyxl
+          python -I -X utf8 scripts/montar_painel_ensino.py | tee "$RUNNER_TEMP/montar.log"
+          python -I -X utf8 scripts/gerar_painel_ensino.py
+          cp saida/painel_ensino_engenharia_ba.html index.html
+
+      - name: Gerar o PDF do relatório
+        if: steps.baixar.outcome == 'success'
+        continue-on-error: true
+        run: |
+          google-chrome --headless=new --no-sandbox --disable-gpu --no-pdf-header-footer --virtual-time-budget=20000 \
+            --print-to-pdf="$PWD/saida/relatorio/relatorio_ensino_engenharia_ba.pdf" "file://$PWD/index.html#relatorio"
+          ls -l saida/relatorio/
+
+      - name: Resumo dos totais
+        if: steps.baixar.outcome == 'success'
+        run: |
+          python -I -X utf8 scripts/resumo_censo.py | tee "$RUNNER_TEMP/resumo.md"
+          {
+            echo "## Resumo do Censo ${{ steps.v.outputs.ano }}"; echo; cat "$RUNNER_TEMP/resumo.md"; echo
+            echo "### O que mudou nos arquivos"; echo; echo '```'; git status --short; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Gravar o ramo e abrir o aviso
+        if: steps.baixar.outcome == 'success' && env.SIMULAR != 'true'
+        run: |
+          ano="${{ steps.v.outputs.ano }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "censo-$ano"
+          git add -A
+          git commit -m "Censo da Educação Superior $ano incorporado (microdados do INEP)"
+          git push origin "censo-$ano"
+          {
+            echo "O Censo da Educação Superior de $ano foi publicado pelo INEP e já foi processado. **Nada foi publicado ainda:** o painel só muda depois que você revisar e aceitar o ramo \`censo-$ano\`."
+            echo
+            echo "Fonte: ${{ steps.v.outputs.url }}"
+            echo
+            cat "$RUNNER_TEMP/resumo.md"
+            echo
+            echo "### Para revisar antes de aceitar"
+            echo
+            echo "1. Os totais acima fazem sentido? Variação grande pode ser mudança de método do INEP e não do mundo real (foi assim com o EaD em 2025)."
+            echo "2. Abra \`index.html\` do ramo (ou o PDF em \`saida/relatorio/\`) e leia a aba Relatório."
+            echo "3. Cursos novos sem título no Catálogo do Confea aparecem em \`saida/painel/ensino_a_confirmar.csv\`; se aparecer engenharia nova, acrescente a linha em \`scripts/tabelas/correspondencia_cursos_titulos.csv\` (o script avisa e para quando falta)."
+            echo "4. Os textos do painel que falam só de 2025 (aba Fontes, aviso de perfil por polo) foram escritos para aquele ano: confira se ainda valem."
+            echo "5. Não são atualizados aqui: RAIS, Caged (precisam de BigQuery), CPC e IGC, Catálogo do Confea."
+            echo
+            echo "Para publicar: [criar o pull request](https://github.com/${{ github.repository }}/compare/main...censo-$ano?expand=1) e aceitar (merge). O GitHub Pages atualiza em cerca de um minuto."
+          } > "$RUNNER_TEMP/aviso.md"
+          gh issue create --title "Censo da Educação Superior $ano disponível: revisar e publicar" --body-file "$RUNNER_TEMP/aviso.md"

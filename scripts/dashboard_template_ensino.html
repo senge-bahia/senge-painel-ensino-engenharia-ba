@@ -590,7 +590,7 @@ function relatorio(){const a0=ANOS[0],a1=ANO0,X=a=>agg(R.filter(r=>r.a===a),a),x
  li('<b>Ainda não incluído.</b> Registro de profissionais no Crea-BA.')+
  li('<b>Um traço significa dado inexistente na fonte, não zero.</b> Nenhum número foi estimado ou completado.')+'</ul>'+
  '<h2>Fontes</h2><ol class="fontes">'+SRC.map((f,i)=>li('['+(i+1)+'] '+esc(f[0])+' <span class="fonte">'+esc(f[1])+'</span>')).join('')+'</ol>'+
- '<div class="fonte" style="margin-top:12px">Elaborado por Adinailson Guimarães de Oliveira, diretor de comunicação do Senge Bahia. Painel e dados abertos em github.com/adinailson88/senge-painel-ensino-engenharia-ba.</div></div>'}
+ '<div class="fonte" style="margin-top:12px">Elaborado por Adinailson Guimarães de Oliveira, diretor de comunicação do Senge Bahia. Painel e dados abertos em github.com/senge-bahia/senge-painel-ensino-engenharia-ba.</div></div>'}
 tab('rel','Relatório',{init(){},upd(){const el=document.getElementById('t-rel');if(!el._ok){el.innerHTML=relatorio();el._ok=true;document.getElementById('rel-p').onclick=()=>window.print()}}});
 
 /* ---------- partida ---------- */

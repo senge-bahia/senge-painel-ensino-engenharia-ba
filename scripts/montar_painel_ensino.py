@@ -350,6 +350,9 @@ def main():
     print("OK")
 
 
+MAX_LINHAS_PARTE = 9000  # ~3 MB por parte; o IMPORTDATA não aceitou 10 MB
+
+
 def exportar_planilha():
     """Cópias dos CSVs para a planilha Google (IMPORTDATA): sem BOM e com vírgula decimal, que é o que a planilha em português lê como número."""
     destino = RAIZ / "saida" / "planilha"
@@ -359,19 +362,44 @@ def exportar_planilha():
               "conferir": SAIDA / "ensino_conferir.csv", "referencias": SAIDA / "ensino_referencias.csv",
               "correspondencia_cursos_titulos": TABELAS / "correspondencia_cursos_titulos.csv",
               "perfil_alunos": SAIDA / "ensino_perfil.csv", "mercado_rais": SAIDA / "ensino_mercado_rais.csv", "mercado_caged": SAIDA / "ensino_mercado_caged.csv"}
-    for nome, f in fontes.items():
-        linhas = list(csv.reader(open(f, encoding="utf-8-sig", newline=""), delimiter=";"))
-        def virgula(v):
-            try:
-                float(v)
-            except ValueError:
-                return v
-            return v.replace(".", ",") if "." in v else v
+    def virgula(v):
+        try:
+            float(v)
+        except ValueError:
+            return v
+        return v.replace(".", ",") if "." in v else v
+
+    def escrever(nome, cab, rows):
         with open(destino / f"{nome}.csv", "w", encoding="utf-8", newline="") as o:
             w = csv.writer(o, delimiter=";")
-            w.writerow(linhas[0])
-            w.writerows([[virgula(v) for v in r] for r in linhas[1:]])
-    print(f"  saida/planilha: {len(fontes)} arquivos")
+            w.writerow(cab)
+            w.writerows([[virgula(v) for v in r] for r in rows])
+
+    for velho in destino.glob("cursos*.csv"):  # partes antigas (e o cursos.csv inteiro, que passou do limite do IMPORTDATA)
+        velho.unlink()
+    partes = []
+    for nome, f in fontes.items():
+        linhas = list(csv.reader(open(f, encoding="utf-8-sig", newline=""), delimiter=";"))
+        if nome == "cursos":
+            # O IMPORTDATA recusa arquivo grande ("o recurso no conteúdo do URL excedeu o tamanho máximo": 10 MB não passou).
+            # Por isso os cursos vão em partes de anos seguidos, cada uma com até MAX_LINHAS_PARTE linhas (cerca de 3 MB).
+            ia = linhas[0].index("ano")
+            por_ano = defaultdict(list)
+            for r in linhas[1:]:
+                por_ano[int(r[ia])].append(r)
+            grupo, total = [], 0
+            for ano in sorted(por_ano) + [None]:
+                if grupo and (ano is None or total + len(por_ano[ano]) > MAX_LINHAS_PARTE):
+                    nome_parte = f"cursos_{grupo[0]}" + (f"_{grupo[-1]}" if len(grupo) > 1 else "")
+                    escrever(nome_parte, linhas[0], [r for a in grupo for r in por_ano[a]])
+                    partes.append((nome_parte, sum(len(por_ano[a]) for a in grupo)))
+                    grupo, total = [], 0
+                if ano is not None:
+                    grupo.append(ano)
+                    total += len(por_ano[ano])
+        else:
+            escrever(nome, linhas[0], linhas[1:])
+    print(f"  saida/planilha: {len(fontes) - 1 + len(partes)} arquivos; cursos em partes: " + ", ".join(f"{n} ({q} linhas)" for n, q in partes))
 
 
 if __name__ == "__main__":

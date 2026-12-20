@@ -142,7 +142,8 @@ jobs:
             echo "2. Abra \`index.html\` do ramo (ou o PDF em \`saida/relatorio/\`) e leia a aba Relatório."
             echo "3. Cursos novos sem título no Catálogo do Confea aparecem em \`saida/painel/ensino_a_confirmar.csv\`; se aparecer engenharia nova, acrescente a linha em \`scripts/tabelas/correspondencia_cursos_titulos.csv\` (o script avisa e para quando falta)."
             echo "4. Os textos do painel que falam só de 2025 (aba Fontes, aviso de perfil por polo) foram escritos para aquele ano: confira se ainda valem."
-            echo "5. Não são atualizados aqui: RAIS, Caged (precisam de BigQuery), CPC e IGC, Catálogo do Confea."
+            echo "5. Planilha Google: se surgir arquivo novo em \`saida/planilha/cursos_*.csv\` (parte nova de cursos), crie uma aba com o mesmo nome e a fórmula IMPORTDATA do README na célula A1."
+            echo "6. Não são atualizados aqui: RAIS, Caged (precisam de BigQuery), CPC e IGC, Catálogo do Confea."
             echo
             echo "Para publicar: [criar o pull request](https://github.com/${{ github.repository }}/compare/main...censo-$ano?expand=1) e aceitar (merge). O GitHub Pages atualiza em cerca de um minuto."
           } > "$RUNNER_TEMP/aviso.md"

@@ -50,7 +50,7 @@ python scripts/gerar_painel_ensino.py    # gera saida/painel_ensino_engenharia_b
 
 Copie o HTML gerado para `index.html` para atualizar a página.
 
-Os CSVs da planilha ficam em `saida/planilha/`. A aba de cursos é dividida em partes de anos seguidos (`cursos_2015_2020.csv`, `cursos_2021_2022.csv`, `cursos_2023.csv`, ...), cada uma com até 9.000 linhas, porque o IMPORTDATA do Google Sheets recusou o arquivo inteiro (10 MB: "o recurso no conteúdo do URL excedeu o tamanho máximo"). Quando o montar passar a gerar uma parte nova (por exemplo `cursos_2026`), crie na planilha uma aba com esse nome e a fórmula `=IMPORTDATA("https://raw.githubusercontent.com/senge-bahia/senge-painel-ensino-engenharia-ba/main/saida/planilha/<parte>.csv";";")` na célula A1. Precisa de `openpyxl`.
+Os CSVs da planilha ficam em `saida/planilha/`. A aba de cursos é dividida em partes de até 1,7 MB (`cursos_2015_2019.csv`, `cursos_2020.csv`, ..., `cursos_2025_1de2.csv`, `cursos_2025_2de2.csv`), porque o IMPORTDATA do Google Sheets recusou arquivos grandes (10 MB e 2,2 MB falharam com "o recurso no conteúdo do URL excedeu o tamanho máximo"; 1,8 MB passou). Sempre que o montar gerar uma parte com nome novo, crie na planilha uma aba com esse nome e a fórmula `=IMPORTDATA("https://raw.githubusercontent.com/senge-bahia/senge-painel-ensino-engenharia-ba/main/saida/planilha/<parte>.csv";";")` na célula A1; apague as abas de partes que deixaram de existir. Precisa de `openpyxl`.
 
 ## Atualização anual do Censo
 

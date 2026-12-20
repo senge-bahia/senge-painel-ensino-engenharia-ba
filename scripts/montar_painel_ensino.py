@@ -350,7 +350,7 @@ def main():
     print("OK")
 
 
-MAX_LINHAS_PARTE = 9000  # ~3 MB por parte; o IMPORTDATA não aceitou 10 MB
+MAX_BYTES_PARTE = 1_700_000  # o IMPORTDATA aceitou 1,8 MB e recusou 2,2 MB
 
 
 def exportar_planilha():
@@ -381,22 +381,35 @@ def exportar_planilha():
     for nome, f in fontes.items():
         linhas = list(csv.reader(open(f, encoding="utf-8-sig", newline=""), delimiter=";"))
         if nome == "cursos":
-            # O IMPORTDATA recusa arquivo grande ("o recurso no conteúdo do URL excedeu o tamanho máximo": 10 MB não passou).
-            # Por isso os cursos vão em partes de anos seguidos, cada uma com até MAX_LINHAS_PARTE linhas (cerca de 3 MB).
+            # O IMPORTDATA recusa arquivo grande ("o recurso no conteúdo do URL excedeu o tamanho máximo"): 10 MB falhou,
+            # 2,2 MB também; 1,8 MB passou. Por isso os cursos vão em partes de até MAX_BYTES_PARTE, com anos seguidos;
+            # um ano que sozinho passa do teto (2025) é partido em pedaços.
             ia = linhas[0].index("ano")
             por_ano = defaultdict(list)
             for r in linhas[1:]:
-                por_ano[int(r[ia])].append(r)
-            grupo, total = [], 0
-            for ano in sorted(por_ano) + [None]:
-                if grupo and (ano is None or total + len(por_ano[ano]) > MAX_LINHAS_PARTE):
-                    nome_parte = f"cursos_{grupo[0]}" + (f"_{grupo[-1]}" if len(grupo) > 1 else "")
-                    escrever(nome_parte, linhas[0], [r for a in grupo for r in por_ano[a]])
-                    partes.append((nome_parte, sum(len(por_ano[a]) for a in grupo)))
-                    grupo, total = [], 0
-                if ano is not None:
-                    grupo.append(ano)
-                    total += len(por_ano[ano])
+                por_ano[int(r[ia])].append([virgula(v) for v in r])
+            tam = lambda r: len((";".join(r) + "\r\n").encode("utf-8"))
+            cab = tam(linhas[0])
+            unidades = []  # (rótulo, linhas, bytes)
+            for ano in sorted(por_ano):
+                rs = por_ano[ano]; total = sum(tam(r) for r in rs)
+                if total + cab <= MAX_BYTES_PARTE:
+                    unidades.append((str(ano), rs, total)); continue
+                n = -(-(total + cab * 2) // MAX_BYTES_PARTE)  # pedaços necessários
+                alvo = -(-len(rs) // n)
+                for k in range(n):
+                    ped = rs[k * alvo:(k + 1) * alvo]
+                    unidades.append((f"{ano}_{k + 1}de{n}", ped, sum(tam(r) for r in ped)))
+            grupo, soma = [], cab
+            for u in unidades + [None]:
+                if grupo and (u is None or soma + u[2] > MAX_BYTES_PARTE or "de" in u[0] or "de" in grupo[-1][0]):
+                    nome_parte = "cursos_" + grupo[0][0] + (f"_{grupo[-1][0]}" if len(grupo) > 1 else "")
+                    rows = [r for g in grupo for r in g[1]]
+                    escrever(nome_parte, linhas[0], rows)
+                    partes.append((nome_parte, len(rows)))
+                    grupo, soma = [], cab
+                if u is not None:
+                    grupo.append(u); soma += u[2]
         else:
             escrever(nome, linhas[0], linhas[1:])
     print(f"  saida/planilha: {len(fontes) - 1 + len(partes)} arquivos; cursos em partes: " + ", ".join(f"{n} ({q} linhas)" for n, q in partes))

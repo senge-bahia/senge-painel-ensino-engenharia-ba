@@ -142,7 +142,12 @@ jobs:
             echo "2. Abra \`index.html\` do ramo (ou o PDF em \`saida/relatorio/\`) e leia a aba Relatório."
             echo "3. Cursos novos sem título no Catálogo do Confea aparecem em \`saida/painel/ensino_a_confirmar.csv\`; se aparecer engenharia nova, acrescente a linha em \`scripts/tabelas/correspondencia_cursos_titulos.csv\` (o script avisa e para quando falta)."
             echo "4. Os textos do painel que falam só de 2025 (aba Fontes, aviso de perfil por polo) foram escritos para aquele ano: confira se ainda valem."
-            echo "5. Planilha Google: se surgir arquivo novo em \`saida/planilha/cursos_*.csv\` (parte nova de cursos), crie uma aba com o mesmo nome e a fórmula IMPORTDATA do README na célula A1."
+            PARTES=$(ls saida/planilha/cursos_*.csv | xargs -n1 basename | sed "s/\.csv$//" | sed "s/^/- /")
+            echo "5. **Planilha Google** (aba por parte de cursos): o IMPORTDATA recusa arquivo maior que cerca de 2 MB, então a lista de cursos é dividida em partes de até 1,7 MB. Compare as partes abaixo com as abas da planilha. Para cada parte sem aba, crie uma aba com o mesmo nome e, na célula A1, a fórmula do README (\`=IMPORTDATA(\"https://raw.githubusercontent.com/${{ github.repository }}/main/saida/planilha/NOME.csv\";\";\")\`). Apague as abas de partes que não existem mais. Atenção: ao mudar o Censo, os cortes entre as partes podem mudar, e o conteúdo de uma aba antiga deixa de bater com o arquivo."
+            echo
+            echo "Partes de cursos geradas neste ramo:"
+            echo "$PARTES"
+            echo
             echo "6. Não são atualizados aqui: RAIS, Caged (precisam de BigQuery), CPC e IGC, Catálogo do Confea."
             echo
             echo "Para publicar: [criar o pull request](https://github.com/${{ github.repository }}/compare/main...censo-$ano?expand=1) e aceitar (merge). O GitHub Pages atualiza em cerca de um minuto."

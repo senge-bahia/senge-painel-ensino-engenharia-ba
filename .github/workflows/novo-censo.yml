@@ -98,6 +98,7 @@ jobs:
         if: steps.baixar.outcome == 'success'
         run: |
           pip install openpyxl
+          python -I -X utf8 scripts/atualizar_ipca.py || echo "IPCA não atualizado: o painel usa a série já gravada em saida/painel/ensino_ipca.csv"
           python -I -X utf8 scripts/montar_painel_ensino.py | tee "$RUNNER_TEMP/montar.log"
           python -I -X utf8 scripts/gerar_painel_ensino.py
           cp saida/painel_ensino_engenharia_ba.html index.html

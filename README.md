@@ -57,7 +57,7 @@ Os CSVs da planilha ficam em `saida/planilha/`. A aba de cursos é dividida em p
 O arquivo `.github/workflows/novo-censo.yml` procura, toda segunda-feira, o Censo do ano seguinte ao último incorporado no site do INEP (só um pedido HEAD, sem baixar). Quando ele existe:
 
 1. baixa os microdados e extrai o recorte da Bahia (`scripts/extrair_censo.py`);
-2. refaz o painel, os CSVs da planilha e o PDF do relatório;
+2. atualiza a série do IPCA do IBGE (`scripts/atualizar_ipca.py`, usada só para mostrar valores em reais corrigidos ao lado do original), refaz o painel, os CSVs da planilha e o PDF do relatório;
 3. grava tudo no ramo `censo-AAAA` e abre um aviso (issue) com os totais contra o ano anterior, alertas de variação acima de 25% e o link para criar o pull request.
 
 **Nada é publicado sozinho:** o painel só muda quando uma pessoa revisa e aceita o ramo. Não usa chave nem segredo. Para testar sem criar nada, rode o fluxo à mão (Actions, "Verificar novo Censo da Educação Superior", Run workflow) com `ano` = 2025 e `simular` = true: ele refaz 2025 do zero e o resultado tem de ser igual ao que está no repositório.

@@ -332,6 +332,7 @@ def main():
         ["RAIS, vínculos ativos em 31/12, Bahia, 2015 a 2025", "Ministério do Trabalho e Emprego, via Base dos Dados (basedosdados.br_me_rais.microdados_vinculos)", "https://basedosdados.org/dataset/br-me-rais", date.today().isoformat(), "ocupações CBO 2002 2140, 2142 a 2149 (engenharia), 2134 (geologia e geofísica) e 2221 (agronomia); arquitetos (2141) fora; só emprego formal"],
         ["Novo Caged, admissões e desligamentos, Bahia, 2020 a abril de 2026", "Ministério do Trabalho e Emprego, via Base dos Dados (basedosdados.br_me_caged.microdados_movimentacao)", "https://basedosdados.org/dataset/br-me-caged", date.today().isoformat(), "mesmas ocupações; só CLT; 2026 parcial"],
         ["Classificação Brasileira de Ocupações (CBO 2002)", "Ministério do Trabalho e Emprego", "https://cbo.mte.gov.br", date.today().isoformat(), "define as ocupações usadas na RAIS e no Caged"],
+        ["IPCA, número-índice (base dezembro de 1993 = 100), de janeiro de 2015 ao último mês publicado", "IBGE, SNIPC, tabela 1737, variável 2266", "https://sidra.ibge.gov.br/tabela/1737", date.today().isoformat(), "usado só para mostrar valores em reais corrigidos ao lado do original; baixado por scripts/atualizar_ipca.py"],
         ["Territórios de identidade", "Governo da Bahia, conforme divulgado pelo DIEESE", "", date.today().isoformat(), "mesma tabela do painel de prefeituras"],
     ]
     gravar("ensino_referencias.csv", ["fonte", "origem", "endereço", "consultado em", "versão"], refs)

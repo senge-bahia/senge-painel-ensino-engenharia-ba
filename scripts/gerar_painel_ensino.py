@@ -110,7 +110,18 @@ def main():
     rais = [[int(r["ano"]), r["grupo"], r["sexo"], r["faixa_idade"], r["raca_cor"], r["setor"], num(r["vinculos"]), num(r["soma_remuneracao_media_reais"]), num(r["soma_remuneracao_salarios_minimos"])] for r in ler("ensino_mercado_rais.csv")]
     caged = [[int(r["ano"]), r["grupo"], r["sexo"], num(r["admissoes"]), num(r["desligamentos"]), num(r["saldo"]), num(r["mediana_salario_admissao"]), num(r["ultimo_mes_com_dados"])] for r in ler("ensino_mercado_caged.csv")]
 
-    dados = {"mun": mun, "ies": ies, "cur": cur, "rows": rows, "doc": doc, "qual": qual, "igc": igc, "aconf": aconf, "semtit": semtit, "perfil": perfil, "rais": rais, "caged": caged, "mapa": mapa(),
+    ipca = None
+    if (P / "ensino_ipca.csv").exists():
+        serie = {r["mes"]: float(r["indice_ipca_dez1993_100"]) for r in ler("ensino_ipca.csv")}
+        ult = max(serie)
+        media = {}
+        for a in sorted({m[:4] for m in serie}):
+            v = [x for m, x in serie.items() if m[:4] == a]
+            if len(v) == 12:
+                media[int(a)] = round(sum(v) / 12, 4)
+        ipca = {"mes_base": ult, "indice_base": serie[ult], "media": media}
+
+    dados = {"mun": mun, "ies": ies, "cur": cur, "rows": rows, "doc": doc, "qual": qual, "igc": igc, "aconf": aconf, "semtit": semtit, "perfil": perfil, "rais": rais, "caged": caged, "ipca": ipca, "mapa": mapa(),
              "meta": {"gerado_em": date.today().isoformat(), "anos": anos}}
     texto = json.dumps(dados, ensure_ascii=False, separators=(",", ":"))
     modelo = (RAIZ / "scripts" / "dashboard_template_ensino.html").read_text(encoding="utf-8")

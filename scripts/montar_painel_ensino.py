@@ -358,7 +358,27 @@ def exportar_planilha():
     """Cópias dos CSVs para a planilha Google (IMPORTDATA): sem BOM e com vírgula decimal, que é o que a planilha em português lê como número."""
     destino = RAIZ / "saida" / "planilha"
     destino.mkdir(parents=True, exist_ok=True)
-    fontes = {"cursos": SAIDA / "ensino_base.csv", "instituicoes": SAIDA / "ensino_instituicoes.csv", "municipios": SAIDA / "ensino_municipios.csv",
+    # Presença: uma linha por ano, instituição, município e modalidade, só com matrícula > 0 (a regra que o painel usa para dizer
+    # em que município e território a instituição está). A sede não entra.
+    sede = {}
+    for r in csv.DictReader(open(SAIDA / "ensino_instituicoes.csv", encoding="utf-8-sig", newline=""), delimiter=";"):
+        sede[r["id_ies"]] = (r["uf_sede"], r["municipio_sede"])
+    agrup = {}
+    for r in csv.DictReader(open(SAIDA / "ensino_base.csv", encoding="utf-8-sig", newline=""), delimiter=";"):
+        mt = int(float(r["matriculas"] or 0))
+        if mt <= 0:
+            continue
+        k = (int(r["ano"]), r["id_ies"], r["cod_ibge"], r["modalidade"])
+        g = agrup.setdefault(k, {"i": r["instituicao"], "s": r["sigla"], "t": r["territorio"], "m": r["municipio"], "c": set(), "mt": 0})
+        g["c"].add(r["id_curso"]); g["mt"] += mt
+    COMO = {"Presencial": "curso presencial no município", "EaD": "polo de apoio de curso EaD no município", "Semipresencial": "polo de apoio de curso semipresencial no município"}
+    with open(SAIDA / "ensino_presenca.csv", "w", encoding="utf-8-sig", newline="") as o:
+        w = csv.writer(o, delimiter=";")
+        w.writerow(["ano", "id_ies", "instituicao", "sigla", "uf_sede", "territorio", "cod_ibge", "municipio", "modalidade", "como_conta", "cursos", "matriculas"])
+        for k in sorted(agrup, key=lambda k: (k[0], agrup[k]["i"], agrup[k]["m"], k[3])):
+            g = agrup[k]
+            w.writerow([k[0], k[1], g["i"], g["s"], sede.get(k[1], ("", ""))[0], g["t"], k[2], g["m"], k[3], COMO.get(k[3], k[3]), len(g["c"]), g["mt"]])
+    fontes = {"presenca_instituicoes": SAIDA / "ensino_presenca.csv", "cursos": SAIDA / "ensino_base.csv", "instituicoes": SAIDA / "ensino_instituicoes.csv", "municipios": SAIDA / "ensino_municipios.csv",
               "qualidade_cpc_2023": SAIDA / "ensino_qualidade.csv", "igc_2023": SAIDA / "ensino_igc.csv", "a_confirmar": SAIDA / "ensino_a_confirmar.csv",
               "conferir": SAIDA / "ensino_conferir.csv", "referencias": SAIDA / "ensino_referencias.csv",
               "correspondencia_cursos_titulos": TABELAS / "correspondencia_cursos_titulos.csv",
